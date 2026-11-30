@@ -29,6 +29,7 @@ internal class ConcatDataAndBaseDeriveKeyGenerator : DeriveKeyGeneratorBase
 
     protected override void UpdatePropertiesAfterCeate(SecretKeyObject generalSecretKeyObject, SecretKeyObject baseKey, IReadOnlyDictionary<CKA, IAttributeValue> template)
     {
+        this.ApplySourceProtection(generalSecretKeyObject, baseKey);
         base.UpdatePropertiesAfterCeate(generalSecretKeyObject, baseKey, template);
         generalSecretKeyObject.CkaKeyGenMechanism = CKM.CKM_CONCATENATE_DATA_AND_BASE;
     }

@@ -111,6 +111,19 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
         }
     }
 
+    protected void ApplySourceProtection(SecretKeyObject derivedKey, SecretKeyObject sourceKey)
+    {
+        if (sourceKey.CkaSensitive)
+        {
+            derivedKey.CkaSensitive = true;
+        }
+
+        if (!sourceKey.CkaExtractable)
+        {
+            derivedKey.CkaExtractable = false;
+        }
+    }
+
     private void TryUpdateValueLen(SecretKeyObject generalSecretKeyObject, int requestdValueLen)
     {
         this.logger.LogTrace("Entering to TryUpdateValueLen with requestdValueLen {requestdValueLen}.",
