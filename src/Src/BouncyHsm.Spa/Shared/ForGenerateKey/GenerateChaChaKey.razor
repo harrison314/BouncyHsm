@@ -106,7 +106,7 @@ else
         try
         {
             _ = await this.bouncyHsmClient.GenerateChaCha20KeyAsync(this.SlotId, this.model.ToDto());
-            this.Navigation.NavigateTo($"Slots/{this.SlotId}/Pkcs");
+            this.Navigation.NavigateTo($"Slots/Detail/{this.SlotId}");
         }
         catch (Exception ex)
         {
