@@ -88,6 +88,13 @@ else
         set;
     }
 
+    [Parameter]
+    public EventCallback<Exception> OnError
+    {
+        get;
+        set;
+    }
+
     private EditContext? editContext;
     private Salsa20GenModel model = new Salsa20GenModel();
     private bool isInLoading = false;
@@ -111,6 +118,7 @@ else
         catch (Exception ex)
         {
             this.logger.LogError(ex, "Error during GenerateSalsa20KeyAsync.");
+            await this.OnError.InvokeAsync(ex);
         }
         finally
         {

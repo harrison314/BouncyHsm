@@ -88,6 +88,13 @@ else
         set;
     }
 
+    [Parameter]
+    public EventCallback<Exception> OnError
+    {
+        get;
+        set;
+    }
+
     private EditContext? editContext;
     private ChaCha20GenModel model = new ChaCha20GenModel();
     private bool isInLoading = false;
@@ -111,6 +118,7 @@ else
         catch (Exception ex)
         {
             this.logger.LogError(ex, "Error during GenerateChaCha20KeyAsync.");
+            await this.OnError.InvokeAsync(ex);
         }
         finally
         {

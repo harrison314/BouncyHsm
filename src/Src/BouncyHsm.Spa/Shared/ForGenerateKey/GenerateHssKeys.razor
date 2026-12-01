@@ -112,6 +112,13 @@ else
         set;
     }
 
+    [Parameter]
+    public EventCallback<Exception> OnError
+    {
+        get;
+        set;
+    }
+
     private EditContext? editContext;
     private HssGenModel model = new HssGenModel();
     private bool isInLoading = false;
@@ -149,6 +156,7 @@ else
         catch (Exception ex)
         {
             this.logger.LogError(ex, "Error during GenerateHssKeyPairAsync.");
+            await this.OnError.InvokeAsync(ex);
         }
         finally
         {

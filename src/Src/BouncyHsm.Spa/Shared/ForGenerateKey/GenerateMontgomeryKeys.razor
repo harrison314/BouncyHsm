@@ -113,6 +113,13 @@ else
         set;
     }
 
+    [Parameter]
+    public EventCallback<Exception> OnError
+    {
+        get;
+        set;
+    }
+
     private EditContext? editContext;
     private EcGenModel model = new EcGenModel();
     private bool isInLoading = false;
@@ -142,6 +149,7 @@ else
         catch (Exception ex)
         {
             this.logger.LogError(ex, "Error during GenerateMontgomeryKeyPairAsync.");
+            await this.OnError.InvokeAsync(ex);
         }
         finally
         {

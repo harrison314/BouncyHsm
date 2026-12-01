@@ -38,7 +38,7 @@ else
                     <label class="col-form-label">Key type</label>
                 </div>
                 <div class="col-12">
-                    <select @bind="this.KeyType" class="form-select" disabled="@this.isInLoading">
+                    <select @bind="this.KeyType" @bind:after="this.ClearError" class="form-select" disabled="@this.isInLoading">
                         <option value="@GeneratedKeyType.None">Select key type...</option>
                         <option value="@GeneratedKeyType.Rsa">RSA key pair</option>
                         <option value="@GeneratedKeyType.Ec">EC key pair</option>
@@ -60,61 +60,68 @@ else
 
             <hr />
 
+            @if (this.errorMessage != null)
+            {
+                <div class="mb-6" tabindex="-1" @ref="this.errorElement">
+                    <BouncyHsm.Spa.Shared.Common.ErrorAlert Message="@this.errorMessage" />
+                </div>
+            }
+
             @if (this.KeyType == GeneratedKeyType.Rsa)
             {
-                <GenerateRsaKeys SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateRsaKeys SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.Ec)
             {
-                <GenerateEcKeys SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateEcKeys SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.Edwards)
             {
-                <GenerateEdwardsKeys SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateEdwardsKeys SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.Montgomery)
             {
-                <GenerateMontgomeryKeys SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateMontgomeryKeys SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.MlDsa)
             {
-                <GenerateMlDsaKeys SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateMlDsaKeys SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.SlhDsa)
             {
-                <GenerateSlhDsaKeys SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateSlhDsaKeys SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.Hss)
             {
-                <GenerateHssKeys SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateHssKeys SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.MlKem)
             {
-                <GenerateMlKemKeys SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateMlKemKeys SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.Aes)
             {
-                <GenerateAesKey SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateAesKey SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.Camellia)
             {
-                <GenerateCamelliaKey SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateCamelliaKey SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.Poly1305)
             {
-                <GeneratePoly1305Key SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GeneratePoly1305Key SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.ChaCha20)
             {
-                <GenerateChaChaKey SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateChaChaKey SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.Salsa20)
             {
-                <GenerateSalsaKey SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateSalsaKey SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
             else if (this.KeyType == GeneratedKeyType.Secret)
             {
-                <GenerateSecretKey SlotId="@this.SlotId" OnLoadingChanged="e => this.isInLoading = e" />
+                <GenerateSecretKey SlotId="@this.SlotId" OnLoadingChanged="this.HandleLoadingChanged" OnError="this.HandleError" />
             }
         </div>
     </div>
@@ -151,6 +158,8 @@ else
     private SlotDto? slot = null;
     private bool isInLoading = false;
     private string? errorMessage = null;
+    private ElementReference errorElement;
+    private bool focusError = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -162,5 +171,36 @@ else
         {
             this.logger.LogError(ex, "Error during call GetSlotAsync.");
         }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (this.focusError)
+        {
+            this.focusError = false;
+            await this.errorElement.FocusAsync();
+        }
+    }
+
+    private void HandleLoadingChanged(bool isLoading)
+    {
+        this.isInLoading = isLoading;
+        if (isLoading)
+        {
+            this.ClearError();
+        }
+    }
+
+    private void HandleError(Exception exception)
+    {
+        this.errorMessage = exception is ApiBouncyHsmException<ProblemDetails> apiException
+            ? apiException.Result.Detail ?? "Unexpected error."
+            : "Unexpected error.";
+        this.focusError = true;
+    }
+
+    private void ClearError()
+    {
+        this.errorMessage = null;
     }
 }

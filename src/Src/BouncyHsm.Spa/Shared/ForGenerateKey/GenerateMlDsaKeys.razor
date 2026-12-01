@@ -112,6 +112,13 @@ else
         set;
     }
 
+    [Parameter]
+    public EventCallback<Exception> OnError
+    {
+        get;
+        set;
+    }
+
     private EditContext? editContext;
     private MlDsaGenModel model = new MlDsaGenModel();
     private bool isInLoading = false;
@@ -136,6 +143,7 @@ else
         catch (Exception ex)
         {
             this.logger.LogError(ex, "Error during GenerateMlDsaKeyPairAsync.");
+            await this.OnError.InvokeAsync(ex);
         }
         finally
         {
