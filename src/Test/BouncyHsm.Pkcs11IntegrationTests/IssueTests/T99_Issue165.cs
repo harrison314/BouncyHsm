@@ -150,9 +150,9 @@ public class T99_Issue165
             CKM.CKM_SHA256,
             0x00000001,
             null,
-            Array.Empty<byte>(),
-            Array.Empty<byte>());
-
+            Utils.GetRandomBytes(32),
+            Utils.GetRandomBytes(32));
+        
         using IMechanism mechanism = session.Factories.MechanismFactory.Create(CKM_V3_0.CKM_HKDF_DERIVE, parameters);
         List<IObjectAttribute> template = this.CreateDerivedKeyTemplate(session);
 
