@@ -11,7 +11,10 @@ namespace BouncyHsm.Core.Services.P11Handlers.Common;
 
 internal static class CryptoObjectsExtensions
 {
-    public static void CheckAllowedMechanism(this KeyObject keyObject, CKM mechanism, ILogger logger)
+    public static void CheckAllowedMechanism(this KeyObject keyObject,
+        CKM mechanism,
+        ILogger logger,
+        CKR invalidMechanismCkr = CKR.CKR_KEY_TYPE_INCONSISTENT)
     {
         CheckMechanismResult result = keyObject.MechanismIsAllowed(mechanism);
         if (result == CheckMechanismResult.NotAllowed)
@@ -26,7 +29,7 @@ internal static class CryptoObjectsExtensions
         if (result == CheckMechanismResult.InvalidMechanism)
         {
             logger.LogError("Object with id {ObjectId} is not a key type that the {Mechanism} mechanism can use.", keyObject.Id, mechanism);
-            throw new RpcPkcs11Exception(CKR.CKR_KEY_TYPE_INCONSISTENT,
+            throw new RpcPkcs11Exception(invalidMechanismCkr,
                 $"The mechanism {mechanism} can not be used with this type of key.");
         }
     }

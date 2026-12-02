@@ -39,7 +39,7 @@ public partial class WrapKeyHandler : IRpcRequestHandler<WrapKeyRequest, WrapKey
         KeyObject key = await this.hwServices.FindObjectByHandle<KeyObject>(memorySession, p11Session, request.KeyHandle, CKR.CKR_KEY_HANDLE_INVALID, cancellationToken);
 
         MechanismUtils.CheckMechanism(request.Mechanism, MechanismCkf.CKF_WRAP);
-        this.CheckAllowedMechanism(wrappingKey, (CKM)request.Mechanism.MechanismType);
+        wrappingKey.CheckAllowedMechanism((CKM)request.Mechanism.MechanismType, this.logger, invalidMechanismCkr: CKR.CKR_WRAPPING_KEY_TYPE_INCONSISTENT);
 
         this.CheckExtractable(key);
         this.CheckKeyByWrapTemplate(wrappingKey, key);
@@ -169,26 +169,6 @@ public partial class WrapKeyHandler : IRpcRequestHandler<WrapKeyRequest, WrapKey
                 throw new RpcPkcs11Exception(CKR.CKR_KEY_NOT_WRAPPABLE,
                     $"The wrapping key {wrappingKey} must have CKA_TRUSTED set to true, because the key {key} it wraps has CKA_WRAP_WITH_TRUSTED set to true.");
             }
-        }
-    }
-
-    private void CheckAllowedMechanism(KeyObject keyObject, CKM mechanism)
-    {
-        CheckMechanismResult result = keyObject.MechanismIsAllowed(mechanism);
-        if (result == CheckMechanismResult.NotAllowed)
-        {
-            this.logger.LogError("Object with id {ObjectId} does not have the {Mechanism} mechanism enabled in CKA_ALLOWED_MECHANISMS.",
-                keyObject.Id,
-                mechanism);
-            throw new RpcPkcs11Exception(CKR.CKR_KEY_FUNCTION_NOT_PERMITTED,
-                $"The mechanism {mechanism} is not allowed in CKA_ALLOWED_MECHANISMS on key object.");
-        }
-
-        if (result == CheckMechanismResult.InvalidMechanism)
-        {
-            this.logger.LogError("Object with id {ObjectId} is not a key type that the {Mechanism} mechanism can use.", keyObject.Id, mechanism);
-            throw new RpcPkcs11Exception(CKR.CKR_WRAPPING_KEY_TYPE_INCONSISTENT,
-                $"The mechanism {mechanism} can not be used with this type of key.");
         }
     }
 
