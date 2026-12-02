@@ -10,6 +10,13 @@
 }
 else
 {
+    @if (this.errorMessage != null)
+    {
+        <div class="mb-6">
+            <BouncyHsm.Spa.Shared.Common.ErrorAlert Message="@this.errorMessage" />
+        </div>
+    }
+
     <EditForm EditContext="@editContext" OnValidSubmit="@HandleSubmit">
         <DataAnnotationsValidator />
         <ValidationSummary class="text-danger" />
@@ -104,6 +111,7 @@ else
     private EditContext? editContext;
     private CamelliaGenModel model = new CamelliaGenModel();
     private bool isInLoading = false;
+    private string? errorMessage = null;
 
     protected override Task OnInitializedAsync()
     {
@@ -113,6 +121,7 @@ else
 
     private async Task HandleSubmit()
     {
+        this.errorMessage = null;
         this.isInLoading = true;
         await this.OnLoadingChanged.InvokeAsync(true);
         await Task.Yield();
@@ -121,8 +130,14 @@ else
             _ = await this.bouncyHsmClient.GenerateCamelliaKeyAsync(this.SlotId, this.model.ToDto());
             this.Navigation.NavigateTo($"Slots/{this.SlotId}/Pkcs");
         }
+        catch (ApiBouncyHsmException<ProblemDetails> ex)
+        {
+            this.errorMessage = ex.Result.Detail ?? "Unexpected error.";
+            this.logger.LogError(ex, "Error during GenerateCamelliaKeyAsync.");
+        }
         catch (Exception ex)
         {
+            this.errorMessage = "Unexpected error.";
             this.logger.LogError(ex, "Error during GenerateCamelliaKeyAsync.");
         }
         finally
