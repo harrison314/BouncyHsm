@@ -23,7 +23,7 @@ else
 
         <div class="mb-1">
             <label for="i-importmode" class="form-label">EC name or OID</label>
-            <InputText class="form-control" @bind-Value="this.model.OidOrName" list="curves" />
+            <InputText id="i-importmode" class="form-control" @bind-Value="this.model.OidOrName" list="curves" />
             <div class="form-text">A complete list of supported curves can be found in <NavLink href="SupportedAlgorithms">Supported algorithms</NavLink>.</div>
             <ValidationMessage For="() => this.model.OidOrName" />
         </div>
@@ -55,8 +55,8 @@ else
 
 
         <div class="mb-1">
-            <label for="i-ckaid" class="form-label">CKA_LABEL</label>
-            <InputText class="form-control" @bind-Value="this.model.CkaLabel" />
+            <label for="i-ckalabel" class="form-label">CKA_LABEL</label>
+            <InputText id="i-ckalabel" class="form-control" @bind-Value="this.model.CkaLabel" />
             <div class="form-text">Value for CKA_LABEL.</div>
             <ValidationMessage For="() => this.model.CkaLabel" />
         </div>
