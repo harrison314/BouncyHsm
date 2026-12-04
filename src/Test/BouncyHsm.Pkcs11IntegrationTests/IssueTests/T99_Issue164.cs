@@ -1,5 +1,6 @@
 using Net.Pkcs11Interop.Common;
 using Net.Pkcs11Interop.HighLevelAPI;
+using Pkcs11Interop.Ext;
 
 namespace BouncyHsm.Pkcs11IntegrationTests.IssueTests;
 
@@ -36,7 +37,7 @@ public class T99_Issue164
             Enumerable.Repeat((byte)0x22, 16).ToArray(),
             CKM.CKM_CONCATENATE_BASE_AND_DATA);
 
-        using IMechanism mechanism = factories.MechanismFactory.Create(CKM.CKM_CONCATENATE_BASE_AND_KEY, BitConverter.GetBytes(secondKey.ObjectId));
+        using IMechanism mechanism = factories.MechanismFactory.Create(CKM.CKM_CONCATENATE_BASE_AND_KEY, secondKey.AsNaiveBytes());
 
         List<IObjectAttribute> derivedKeyAttributes = new List<IObjectAttribute>()
         {
