@@ -243,7 +243,7 @@ public class T23_DeriveKey
             factories.ObjectAttributeFactory.Create(CKA.CKA_DESTROYABLE, true)
         };
 
-        using IMechanism mechanism = factories.MechanismFactory.Create(mechanismType, handle2.AsNaiveBytes());
+        using IMechanism mechanism = factories.MechanismFactory.Create(mechanismType, handle2);
         IObjectHandle derivedHandle = session.DeriveKey(mechanism, handle, newKeyAttributes);
 
 

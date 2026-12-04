@@ -37,7 +37,7 @@ public class T99_Issue164
             Enumerable.Repeat((byte)0x22, 16).ToArray(),
             CKM.CKM_CONCATENATE_BASE_AND_DATA);
 
-        using IMechanism mechanism = factories.MechanismFactory.Create(CKM.CKM_CONCATENATE_BASE_AND_KEY, secondKey.AsNaiveBytes());
+        using IMechanism mechanism = factories.MechanismFactory.Create(CKM.CKM_CONCATENATE_BASE_AND_KEY, secondKey);
 
         List<IObjectAttribute> derivedKeyAttributes = new List<IObjectAttribute>()
         {
