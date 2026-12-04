@@ -10,13 +10,20 @@
 }
 else
 {
+    @if (this.errorMessage != null)
+    {
+        <div class="mb-6">
+            <BouncyHsm.Spa.Shared.Common.ErrorAlert Message="@this.errorMessage" />
+        </div>
+    }
+
     <EditForm EditContext="@editContext" OnValidSubmit="@HandleSubmit">
         <DataAnnotationsValidator />
         <ValidationSummary class="text-danger" />
 
         <div class="mb-1">
             <label for="i-importmode" class="form-label">EC name or OID</label>
-            <InputText class="form-control" @bind-Value="this.model.OidOrName" list="curves" />
+            <InputText id="i-importmode" class="form-control" @bind-Value="this.model.OidOrName" list="curves" />
             <div class="form-text">A complete list of supported curves can be found in <NavLink href="SupportedAlgorithms">Supported algorithms</NavLink>.</div>
             <ValidationMessage For="() => this.model.OidOrName" />
         </div>
@@ -48,8 +55,8 @@ else
 
 
         <div class="mb-1">
-            <label for="i-ckaid" class="form-label">CKA_LABEL</label>
-            <InputText class="form-control" @bind-Value="this.model.CkaLabel" />
+            <label for="i-ckalabel" class="form-label">CKA_LABEL</label>
+            <InputText id="i-ckalabel" class="form-control" @bind-Value="this.model.CkaLabel" />
             <div class="form-text">Value for CKA_LABEL.</div>
             <ValidationMessage For="() => this.model.CkaLabel" />
         </div>
@@ -81,8 +88,8 @@ else
             <ValidationMessage For="() => this.model.ForDerivation" />
         </div>
         <div class="mb-1 form-check">
-            <InputCheckbox class="form-check-input" id="i-wrap" @bind-Value="this.model.Sensitive" />
-            <label class="form-check-label" for="i-wrap">Private key is sensitive</label>
+            <InputCheckbox class="form-check-input" id="i-sensitive" @bind-Value="this.model.Sensitive" />
+            <label class="form-check-label" for="i-sensitive">Private key is sensitive</label>
             <ValidationMessage For="() => this.model.Sensitive" />
         </div>
         <div class="mb-1 form-check">
@@ -115,6 +122,7 @@ else
     private EditContext? editContext;
     private EcGenModel model = new EcGenModel();
     private bool isInLoading = false;
+    private string? errorMessage = null;
     private List<string> curveNames = new List<string>();
 
     protected override async Task OnInitializedAsync()
@@ -128,6 +136,7 @@ else
 
     private async Task HandleSubmit()
     {
+        this.errorMessage = null;
         this.isInLoading = true;
         await this.OnLoadingChanged.InvokeAsync(true);
         await Task.Yield();
@@ -136,8 +145,14 @@ else
             _ = await this.bouncyHsmClient.GenerateEcKeyPairAsync(this.SlotId, this.model.ToDto());
             this.Navigation.NavigateTo($"Slots/{this.SlotId}/Pkcs");
         }
+        catch (ApiBouncyHsmException<ProblemDetails> ex)
+        {
+            this.errorMessage = ex.Result.Detail ?? "Unexpected error.";
+            this.logger.LogError(ex, "Error during GenerateEcKeyPairAsync.");
+        }
         catch (Exception ex)
         {
+            this.errorMessage = "Unexpected error.";
             this.logger.LogError(ex, "Error during GenerateEcKeyPairAsync.");
         }
         finally

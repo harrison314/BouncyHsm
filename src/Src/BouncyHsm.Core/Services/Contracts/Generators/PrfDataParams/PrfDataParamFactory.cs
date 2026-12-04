@@ -53,10 +53,17 @@ internal static class PrfDataParamFactory
                     "The derive operation is not allowed because object is not authorized to derive key (CKA_DERVIVE must be true). Key is in mechanism parameters.");
         }
 
-        if (!keyObject.MechanismIsAllowed(alowedMechanism))
+        CheckMechanismResult result = keyObject.MechanismIsAllowed(alowedMechanism);
+        if (result == CheckMechanismResult.NotAllowed)
         {
             throw new RpcPkcs11Exception(CKR.CKR_KEY_FUNCTION_NOT_PERMITTED,
                 $"The mechanism {alowedMechanism} is not allowed in CKA_ALLOWED_MECHANISMS on key object. Key is in mechanism parameters.");
+        }
+
+        if (result == CheckMechanismResult.InvalidMechanism)
+        {
+            throw new RpcPkcs11Exception(CKR.CKR_KEY_TYPE_INCONSISTENT,
+                $"The mechanism {alowedMechanism} can not be used with this type of key.");
         }
 
         return keyObject;

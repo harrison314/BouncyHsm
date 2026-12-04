@@ -33,7 +33,7 @@ public sealed class ClockObject : IHardwareFeature
     {
         return attributeType switch
         {
-            CKA.CKA_CLASS => new AttributeValueResult.Ok(AttributeValue.Create((uint)CKH.CKH_CLOCK)),
+            CKA.CKA_CLASS => new AttributeValueResult.Ok(AttributeValue.Create((uint)CKO.CKO_HW_FEATURE)),
             CKA.CKA_HW_FEATURE_TYPE => new AttributeValueResult.Ok(AttributeValue.Create((uint)CKH.CKH_CLOCK)),
             CKA.CKA_VALUE when mode == CryptoApiObjectGetValueMode.Default => new AttributeValueResult.Ok(AttributeValue.Create(Encoding.UTF8.GetBytes(this.Value.PadRight(16, ' ')))),
             CKA.CKA_VALUE when mode == CryptoApiObjectGetValueMode.SkipComputing => new AttributeValueResult.Ok(AttributeValue.Create(Encoding.UTF8.GetBytes(string.Empty.PadRight(16, ' ')))),
