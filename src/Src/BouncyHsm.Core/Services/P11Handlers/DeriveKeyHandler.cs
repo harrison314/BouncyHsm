@@ -43,6 +43,7 @@ public partial class DeriveKeyHandler : IRpcRequestHandler<DeriveKeyRequest, Der
 
         if (!baseKeyObject.CkaDerive)
         {
+            this.logger.LogError("Object {ObjectId} can not enable drive.", baseKeyObject.Id);
             throw new RpcPkcs11Exception(CKR.CKR_KEY_FUNCTION_NOT_PERMITTED, "Object can not enable drive.");
         }
 
@@ -258,8 +259,11 @@ public partial class DeriveKeyHandler : IRpcRequestHandler<DeriveKeyRequest, Der
 
             if (!keyObject.CkaDerive)
             {
+                this.logger.LogError("Key object {KeyObjectId} from mechanism parameter can not allowed derive.", keyObject.Id);
                 throw new RpcPkcs11Exception(CKR.CKR_MECHANISM_PARAM_INVALID, "Key object from mechanism parameter can not allowed derive.");
             }
+
+            keyObject.CheckAllowedMechanism((CKM)mechanism.MechanismType, this.logger);
 
             return keyObject;
         }

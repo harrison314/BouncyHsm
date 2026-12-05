@@ -29,46 +29,43 @@ internal class EcdsaWrapperSigner : IWrapperSigner
     {
         this.logger.LogTrace("Entering to IntoSigningSigner.");
 
-        if (keyObject is EcdsaPrivateKeyObject ecPrivateKeyObject)
+        if (keyObject is not EcdsaPrivateKeyObject ecPrivateKeyObject)
         {
-            if (!ecPrivateKeyObject.CkaSign)
-            {
-                this.logger.LogError("Object with id {ObjectId} can not set CKA_SIGN to true.", ecPrivateKeyObject.Id);
-                throw new RpcPkcs11Exception(CKR.CKR_KEY_FUNCTION_NOT_PERMITTED,
-                    "The signature operation is not allowed because object is not authorized to sign (CKA_SIGN must be true).");
-            }
-
-            this.signer.Init(true, ecPrivateKeyObject.GetPrivateKey());
-
-            return new AuthenticatedSigner(this.signer, ecPrivateKeyObject.CkaAlwaysAuthenticate);
+            throw new RpcPkcs11Exception(CKR.CKR_KEY_TYPE_INCONSISTENT, $"Mechanism {this.mechanism} required private EC key.");
         }
-        else
+
+        if (!ecPrivateKeyObject.CkaSign)
         {
-            throw new RpcPkcs11Exception(CKR.CKR_KEY_HANDLE_INVALID, $"Mechanism {this.mechanism} required private EC key.");
+            this.logger.LogError("Object with id {ObjectId} can not set CKA_SIGN to true.", ecPrivateKeyObject.Id);
+            throw new RpcPkcs11Exception(CKR.CKR_KEY_FUNCTION_NOT_PERMITTED,
+                "The signature operation is not allowed because object is not authorized to sign (CKA_SIGN must be true).");
         }
+
+        this.signer.Init(true, ecPrivateKeyObject.GetPrivateKey());
+
+        return new AuthenticatedSigner(this.signer, ecPrivateKeyObject.CkaAlwaysAuthenticate);
+
     }
 
     public ISigner IntoValidationSigner(KeyObject keyObject)
     {
         this.logger.LogTrace("Entering to IntoValidationSigner.");
 
-        if (keyObject is EcdsaPublicKeyObject ecPublicKeyObject)
-        {
-            if (!ecPublicKeyObject.CkaVerify)
-            {
-                this.logger.LogError("Object with id {ObjectId} can not set CKA_VERIFY to true.", ecPublicKeyObject.Id);
-                throw new RpcPkcs11Exception(CKR.CKR_KEY_FUNCTION_NOT_PERMITTED,
-                    "The verification signature operation is not allowed because object is not authorized to verify (CKA_VERIFY must be true).");
-            }
-
-            this.signer.Init(false, ecPublicKeyObject.GetPublicKey());
-
-            return this.signer;
-        }
-        else
+        if (keyObject is not EcdsaPublicKeyObject ecPublicKeyObject)
         {
             throw new RpcPkcs11Exception(CKR.CKR_KEY_HANDLE_INVALID, $"Mechanism {this.mechanism} required public RSA key.");
         }
+
+        if (!ecPublicKeyObject.CkaVerify)
+        {
+            this.logger.LogError("Object with id {ObjectId} can not set CKA_VERIFY to true.", ecPublicKeyObject.Id);
+            throw new RpcPkcs11Exception(CKR.CKR_KEY_FUNCTION_NOT_PERMITTED,
+                "The verification signature operation is not allowed because object is not authorized to verify (CKA_VERIFY must be true).");
+        }
+
+        this.signer.Init(false, ecPublicKeyObject.GetPublicKey());
+
+        return this.signer;
     }
 
     public override string ToString()

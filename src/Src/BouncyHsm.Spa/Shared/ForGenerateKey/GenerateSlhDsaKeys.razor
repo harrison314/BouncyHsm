@@ -10,6 +10,13 @@
 }
 else
 {
+    @if (this.errorMessage != null)
+    {
+        <div class="mb-6">
+            <BouncyHsm.Spa.Shared.Common.ErrorAlert Message="@this.errorMessage" />
+        </div>
+    }
+
     <EditForm EditContext="@editContext" OnValidSubmit="@HandleSubmit">
         <DataAnnotationsValidator />
         <ValidationSummary class="text-danger" />
@@ -48,8 +55,8 @@ else
 
 
         <div class="mb-1">
-            <label for="i-ckaid" class="form-label">CKA_LABEL</label>
-            <InputText class="form-control" @bind-Value="this.model.CkaLabel" />
+            <label for="i-ckalabel" class="form-label">CKA_LABEL</label>
+            <InputText id="i-ckalabel" class="form-control" @bind-Value="this.model.CkaLabel" />
             <div class="form-text">Value for CKA_LABEL.</div>
             <ValidationMessage For="() => this.model.CkaLabel" />
         </div>
@@ -115,6 +122,7 @@ else
     private EditContext? editContext;
     private slhDsaGenModel model = new slhDsaGenModel();
     private bool isInLoading = false;
+    private string? errorMessage = null;
     private List<CK_SLH_DSA_PARAMETER_SET> slhDsaParameters = new List<CK_SLH_DSA_PARAMETER_SET>();
 
     protected override async Task OnInitializedAsync()
@@ -125,6 +133,7 @@ else
 
     private async Task HandleSubmit()
     {
+        this.errorMessage = null;
         this.isInLoading = true;
         await this.OnLoadingChanged.InvokeAsync(true);
         await Task.Yield();
@@ -133,8 +142,14 @@ else
             _ = await this.bouncyHsmClient.GenerateSlhDsaKeyPairAsync(this.SlotId, this.model.ToDto());
             this.Navigation.NavigateTo($"Slots/{this.SlotId}/Pkcs");
         }
+        catch (ApiBouncyHsmException<ProblemDetails> ex)
+        {
+            this.errorMessage = ex.Result.Detail ?? "Unexpected error.";
+            this.logger.LogError(ex, "Error during GenerateSlhDsaKeyPairAsync.");
+        }
         catch (Exception ex)
         {
+            this.errorMessage = "Unexpected error.";
             this.logger.LogError(ex, "Error during GenerateSlhDsaKeyPairAsync.");
         }
         finally

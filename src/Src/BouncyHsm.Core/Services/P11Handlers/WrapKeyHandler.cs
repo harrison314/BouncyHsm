@@ -39,7 +39,7 @@ public partial class WrapKeyHandler : IRpcRequestHandler<WrapKeyRequest, WrapKey
         KeyObject key = await this.hwServices.FindObjectByHandle<KeyObject>(memorySession, p11Session, request.KeyHandle, CKR.CKR_KEY_HANDLE_INVALID, cancellationToken);
 
         MechanismUtils.CheckMechanism(request.Mechanism, MechanismCkf.CKF_WRAP);
-        wrappingKey.CheckAllowedMechanism((CKM)request.Mechanism.MechanismType, this.logger);
+        wrappingKey.CheckAllowedMechanism((CKM)request.Mechanism.MechanismType, this.logger, invalidMechanismCkr: CKR.CKR_WRAPPING_KEY_TYPE_INCONSISTENT);
 
         this.CheckExtractable(key);
         this.CheckKeyByWrapTemplate(wrappingKey, key);

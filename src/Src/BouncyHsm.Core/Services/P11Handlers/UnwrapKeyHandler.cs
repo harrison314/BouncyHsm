@@ -38,7 +38,7 @@ public partial class UnwrapKeyHandler : IRpcRequestHandler<UnwrapKeyRequest, Unw
         KeyObject unwrappingKey = await this.hwServices.FindObjectByHandle<KeyObject>(memorySession, p11Session, request.UnwrappingKeyHandle, CKR.CKR_UNWRAPPING_KEY_HANDLE_INVALID, cancellationToken);
 
         MechanismUtils.CheckMechanism(request.Mechanism, MechanismCkf.CKF_UNWRAP);
-        unwrappingKey.CheckAllowedMechanism((CKM)request.Mechanism.MechanismType, this.logger);
+        unwrappingKey.CheckAllowedMechanism((CKM)request.Mechanism.MechanismType, this.logger, invalidMechanismCkr: CKR.CKR_UNWRAPPING_KEY_TYPE_INCONSISTENT);
 
         BufferedCipherWrapperFactory cipherFactory = new BufferedCipherWrapperFactory(this.loggerFactory);
         ICipherWrapper cipherWrapper = cipherFactory.CreateCipherAlgorithm(request.Mechanism);

@@ -32,7 +32,7 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
         if (baseKey is not SecretKeyObject)
         {
             this.logger.LogError("Base key handle is invalid  is {baseKey}. Excepted SecretKeyObject.", baseKey);
-            throw new RpcPkcs11Exception(CKR.CKR_KEY_HANDLE_INVALID,
+            throw new RpcPkcs11Exception(CKR.CKR_KEY_TYPE_INCONSISTENT,
               $"Base key handle is invalid, is not SecretKeyObject.");
         }
 
@@ -108,6 +108,19 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
         else
         {
             generalSecretKeyObject.CkaNewerExtractable = false;
+        }
+    }
+
+    protected void ApplySourceProtection(SecretKeyObject derivedKey, SecretKeyObject sourceKey)
+    {
+        if (sourceKey.CkaSensitive)
+        {
+            derivedKey.CkaSensitive = true;
+        }
+
+        if (!sourceKey.CkaExtractable)
+        {
+            derivedKey.CkaExtractable = false;
         }
     }
 

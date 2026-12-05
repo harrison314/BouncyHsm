@@ -40,7 +40,7 @@ internal class Ecdh1DeriveKeyGenerator : IDeriveKeyGenerator
         if (baseKey is not EcdsaPrivateKeyObject && baseKey is not MontgomeryPrivateKeyObject)
         {
             this.logger.LogError("Base key handle is invalid  is {baseKey}. Excepted EcdsaPrivateKeyObject or MontgomeryPrivateKeyObject.", baseKey);
-            throw new RpcPkcs11Exception(CKR.CKR_KEY_HANDLE_INVALID,
+            throw new RpcPkcs11Exception(CKR.CKR_KEY_TYPE_INCONSISTENT,
               $"Base key handle is invalid, is not EcdsaPrivateKeyObject or MontgomeryPrivateKeyObject.");
         }
 
