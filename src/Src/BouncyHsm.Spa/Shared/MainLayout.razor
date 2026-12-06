@@ -23,6 +23,10 @@
                         {
                             @apiException.Result.Detail
                         }
+                        else if (exception is BouncyHsm.Client.ApiBouncyHsmException { StatusCode: 404 })
+                        {
+                            <text>Sorry, there's nothing at this address.</text>
+                        }
                         else
                         {
                             @exception.Message
