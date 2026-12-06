@@ -92,7 +92,7 @@ else
                         <DangerOperationBtn IconClass="icon-Full-Trash icon-1x"
                                     Text="Remove"
                                     AdditionalClass="btn-w-action"
-                                    ConfirmText="@($"Remove objects '{obj.Subject}'?")"
+                                    ConfirmText="@($"Remove {obj.Objects.Count} {(obj.Objects.Count == 1 ? "object" : "objects")} with label '{obj.CkaLabel}'?")"
                                     OnConfirm="() => this.RemoveAsociatedObjects(obj.Objects)" />
                     </div>
                 </div>
