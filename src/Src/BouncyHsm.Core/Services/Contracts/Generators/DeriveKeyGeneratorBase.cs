@@ -9,6 +9,11 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
     protected readonly ILogger logger;
     private IReadOnlyDictionary<CKA, IAttributeValue>? template;
 
+    protected virtual bool CopiesKeyBytes
+    {
+        get => false;
+    }
+
     protected DeriveKeyGeneratorBase(ILogger logger)
     {
         this.logger = logger;
@@ -51,6 +56,12 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
 
         byte[] secret = this.DeriveSecret(generalSecretKeyObject, sBaseKey, this.template);
         this.logger.LogInformation("Derived secret with length {secretLen}.", secret.Length);
+
+        if (this.SourceIsProtected(sBaseKey) && generalSecretKeyObject.GetSecret().Length < this.MinimalProtectedLength(sBaseKey, secret.Length))
+        {
+            throw new RpcPkcs11Exception(CKR.CKR_TEMPLATE_INCONSISTENT,
+            "The derived key would hold only part of a sensitive or unextractable key.");
+        }
 
         generalSecretKeyObject.SetSecret(secret);
 
@@ -109,6 +120,16 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
         {
             generalSecretKeyObject.CkaNewerExtractable = false;
         }
+    }
+
+    protected virtual bool SourceIsProtected(SecretKeyObject baseKey)
+    {
+        return this.CopiesKeyBytes && (baseKey.CkaSensitive || !baseKey.CkaExtractable);
+    }
+
+    protected virtual int MinimalProtectedLength(SecretKeyObject baseKey, int fullLength)
+    {
+        return fullLength;
     }
 
     private void TryUpdateValueLen(SecretKeyObject generalSecretKeyObject, int requestdValueLen)

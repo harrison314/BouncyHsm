@@ -8,6 +8,11 @@ internal class ConcatBaseAndDataDeriveKeyGenerator : DeriveKeyGeneratorBase
 {
     private readonly byte[] data;
 
+    protected override bool CopiesKeyBytes
+    {
+        get => true;
+    }
+
     public ConcatBaseAndDataDeriveKeyGenerator(byte[] data, ILogger<ConcatBaseAndDataDeriveKeyGenerator> logger)
         : base(logger)
     {

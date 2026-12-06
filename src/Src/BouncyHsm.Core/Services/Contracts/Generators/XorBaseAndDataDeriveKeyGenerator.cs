@@ -8,6 +8,11 @@ internal class XorBaseAndDataDeriveKeyGenerator : DeriveKeyGeneratorBase
 {
     private readonly byte[] data;
 
+    protected override bool CopiesKeyBytes
+    {
+        get => true;
+    }
+
     public XorBaseAndDataDeriveKeyGenerator(byte[] data, ILogger<XorBaseAndDataDeriveKeyGenerator> logger)
         : base(logger)
     {
@@ -61,5 +66,10 @@ internal class XorBaseAndDataDeriveKeyGenerator : DeriveKeyGeneratorBase
     {
         base.UpdatePropertiesAfterCeate(generalSecretKeyObject, baseKey, template);
         generalSecretKeyObject.CkaKeyGenMechanism = CKM.CKM_XOR_BASE_AND_DATA;
+    }
+
+    protected override int MinimalProtectedLength(SecretKeyObject baseKey, int fullLength)
+    {
+        return baseKey.GetSecret().Length;
     }
 }
