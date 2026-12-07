@@ -76,4 +76,64 @@ public class T22_GenerateKeyPbe
         Assert.AreEqual(exceptedBytesHex, Convert.ToHexString(attributes[0].GetValueAsByteArray()), true);
         session.DestroyObject(handle);
     }
+
+    [TestMethod]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA1, 12)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA224, 12)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA256, 12)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA384, 12)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA512, 12)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA512_224, 12)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA512_256, 12)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA512, 0)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA512, 64)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA512, 256)]
+    [DataRow(CKP.CKP_PKCS5_PBKD2_HMAC_SHA512, 512)]
+    public void GenerateKey_Pbkdf2AllPrfs_Success(CKP prfFunction, int saltLength)
+    {
+        Pkcs11InteropFactories factories = new Pkcs11InteropFactories();
+        using IPkcs11Library library = factories.Pkcs11LibraryFactory.LoadPkcs11Library(factories,
+            AssemblyTestConstants.P11LibPath,
+            AppType.SingleThreaded);
+
+        List<ISlot> slots = library.GetSlotList(SlotsType.WithTokenPresent);
+        ISlot slot = slots.SelectTestSlot();
+
+        using ISession session = slot.OpenSession(SessionType.ReadWrite);
+        session.Login(CKU.CKU_USER, AssemblyTestConstants.UserPin);
+
+        string label = $"Seecret-{DateTime.UtcNow}-{Random.Shared.Next(100, 999)}";
+        byte[] ckId = Utils.GetRandomBytes(32, true);
+
+        List<IObjectAttribute> keyAttributes = new List<IObjectAttribute>()
+        {
+            factories.ObjectAttributeFactory.Create(CKA.CKA_CLASS, CKO.CKO_SECRET_KEY),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_KEY_TYPE, CKK.CKK_GENERIC_SECRET),
+
+            factories.ObjectAttributeFactory.Create(CKA.CKA_TOKEN, false),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_PRIVATE, true),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_LABEL, label),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_ID, ckId),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_ENCRYPT, true),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_VERIFY, true),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_SENSITIVE, false),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_EXTRACTABLE, true),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_DESTROYABLE, true),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_VALUE_LEN, (uint)32),
+        };
+
+        using ICkPkcs5Pbkd2Params2 pkcs5bkd2Params = factories.MechanismParamsFactory.CreateCkPkcs5Pbkd2Params2(
+            (ulong)CKZ.CKZ_SALT_SPECIFIED,
+            Utils.GetRandomBytes(saltLength, true),
+            (ulong)1200,
+            (ulong)prfFunction,
+            null,
+            "Hello, world!"u8.ToArray());
+
+        using IMechanism mechanism = factories.MechanismFactory.Create(CKM.CKM_PKCS5_PBKD2, pkcs5bkd2Params);
+
+        IObjectHandle handle = session.GenerateKey(mechanism, keyAttributes);
+
+        session.DestroyObject(handle);
+    }
 }

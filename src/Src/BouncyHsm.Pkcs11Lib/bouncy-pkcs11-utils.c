@@ -1315,7 +1315,7 @@ static int CreateCkp_CkPkcs5Pbkd2Params2(MechanismValue* value, CK_MECHANISM_PTR
         ckPkcs5Pbkd2Params2.SaltSourceData = &saltSourceData;
     }
 
-    ckPkcs5Pbkd2Params2.Iterations = (uint64_t)pbkdf2params->iterations;
+    ckPkcs5Pbkd2Params2.Iterations = (uint32_t)pbkdf2params->iterations;
     ckPkcs5Pbkd2Params2.Prf = (uint32_t)pbkdf2params->prf;
 
     if (pbkdf2params->pPrfData != NULL)

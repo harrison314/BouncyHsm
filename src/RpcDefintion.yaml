@@ -1535,7 +1535,7 @@ Messages:
     Fields:
       SaltSource: uint32
       SaltSourceData: binary?
-      Iterations: uint64
+      Iterations: uint32
       Prf: uint32
       PrfData: binary?
       PasswordUtf8: binary?

@@ -2269,7 +2269,7 @@ typedef struct _Ckp_CkPkcs5Pbkd2Params2
 {
     uint32_t SaltSource;
     Binary* SaltSourceData;
-    uint64_t Iterations;
+    uint32_t Iterations;
     uint32_t Prf;
     Binary* PrfData;
     Binary* PasswordUtf8;
