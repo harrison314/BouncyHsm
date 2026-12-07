@@ -40,9 +40,9 @@ internal class Pkcs5Pbkd2KeyGenerator : IKeyGenerator
         System.Diagnostics.Debug.Assert(this.template != null);
 
         StorageObject storageObject = StorageObjectFactory.CreateEmpty(this.template);
-        if (storageObject is not GenericSecretKeyObject secretKeyObject)
+        if (storageObject is not SecretKeyObject secretKeyObject)
         {
-            throw new RpcPkcs11Exception(CKR.CKR_TEMPLATE_INCONSISTENT, "Derived storage object is not generic secret key.");
+            throw new RpcPkcs11Exception(CKR.CKR_TEMPLATE_INCONSISTENT, "Derived storage object is not secret key.");
         }
 
         foreach (KeyValuePair<CKA, IAttributeValue> kvp in this.template)
@@ -74,7 +74,7 @@ internal class Pkcs5Pbkd2KeyGenerator : IKeyGenerator
 
         this.logger.LogInformation("Created new seecret key {keyType} wit lenght {keyLength}.",
             secretKeyObject.CkaKeyType,
-            secretKeyObject.CkaValueLen);
+            value.Length);
 
         return secretKeyObject;
     }

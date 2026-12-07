@@ -108,7 +108,7 @@ public class T22_GenerateKeyPbe
         List<IObjectAttribute> keyAttributes = new List<IObjectAttribute>()
         {
             factories.ObjectAttributeFactory.Create(CKA.CKA_CLASS, CKO.CKO_SECRET_KEY),
-            factories.ObjectAttributeFactory.Create(CKA.CKA_KEY_TYPE, CKK.CKK_GENERIC_SECRET),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_KEY_TYPE, CKK.CKK_AES),
 
             factories.ObjectAttributeFactory.Create(CKA.CKA_TOKEN, false),
             factories.ObjectAttributeFactory.Create(CKA.CKA_PRIVATE, true),
