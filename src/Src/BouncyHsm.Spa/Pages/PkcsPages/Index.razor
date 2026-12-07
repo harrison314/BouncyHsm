@@ -92,7 +92,7 @@ else
                         <DangerOperationBtn IconClass="icon-Full-Trash icon-1x"
                                     Text="Remove"
                                     AdditionalClass="btn-w-action"
-                                    ConfirmText="@($"Remove objects '{obj.Subject}'?")"
+                                    ConfirmText="@this.GetRemoveConfirmText(obj)"
                                     OnConfirm="() => this.RemoveAsociatedObjects(obj.Objects)" />
                     </div>
                 </div>
@@ -151,6 +151,17 @@ else
         Guid objectId = objects.First().ObjectId;
         await this.bouncyHsmClient.DeleteAssociatedObjectAsync(this.SlotId, objectId);
         await this.Reload();
+    }
+
+    private string GetRemoveConfirmText(PkcsObjectInfoDto obj)
+    {
+        string objectsText = (obj.Objects.Count == 1) ? "1 object" : $"{obj.Objects.Count} objects";
+        if (string.IsNullOrEmpty(obj.Subject))
+        {
+            return $"Remove {objectsText} with label '{obj.CkaLabel}'?";
+        }
+
+        return $"Remove {objectsText} with label '{obj.CkaLabel}' and subject '{obj.Subject}'?";
     }
 
     private async Task ShowOffCanvas(PkcsObjectInfoDto obj)
