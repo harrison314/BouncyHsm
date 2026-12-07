@@ -4710,3 +4710,51 @@ public partial class Ckp_CkAesCtrParams
 
 }
 
+[MessagePackObject]
+[System.CodeDom.Compiler.GeneratedCode("BouncyHsm.RpcGenerator.Generators", "1.3.0")]
+public partial class Ckp_CkPkcs5Pbkd2Params2
+{
+    [Key(0)]
+    public uint SaltSource
+    {
+        get;
+        set;
+    }
+
+    [Key(1)]
+    public byte[]? SaltSourceData
+    {
+        get;
+        set;
+    }
+
+    [Key(2)]
+    public ulong Iterations
+    {
+        get;
+        set;
+    }
+
+    [Key(3)]
+    public uint Prf
+    {
+        get;
+        set;
+    }
+
+    [Key(4)]
+    public byte[]? PrfData
+    {
+        get;
+        set;
+    }
+
+    [Key(5)]
+    public byte[]? PasswordUtf8
+    {
+        get;
+        set;
+    }
+
+}
+
