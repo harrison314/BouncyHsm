@@ -110,6 +110,12 @@ internal class Pkcs5Pbkd2KeyGenerator : IKeyGenerator
             throw new RpcPkcs11Exception(CKR.CKR_MECHANISM_PARAM_INVALID, $"pPrf in CK_PKCS5_PBKD2_PARAMS2 is not null");
         }
 
+        if (this.pkcs5Pbkd2Params.Iterations > (ulong)int.MaxValue)
+        {
+            this.logger.LogError("ulIterationCount in CK_PKCS5_PBKD2_PARAMS2 is greater than {maxValue}", int.MaxValue);
+            throw new RpcPkcs11Exception(CKR.CKR_MECHANISM_PARAM_INVALID, $"ulIterationCount in CK_PKCS5_PBKD2_PARAMS2 is greater than {int.MaxValue}");
+        }
+
         Pkcs5S2ParametersGenerator generator = new Pkcs5S2ParametersGenerator(this.GetPrfDigest());
         generator.Init(this.pkcs5Pbkd2Params.PasswordUtf8,
             this.pkcs5Pbkd2Params.SaltSourceData,

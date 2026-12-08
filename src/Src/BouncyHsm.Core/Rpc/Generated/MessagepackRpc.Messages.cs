@@ -4729,7 +4729,7 @@ public partial class Ckp_CkPkcs5Pbkd2Params2
     }
 
     [Key(2)]
-    public uint Iterations
+    public ulong Iterations
     {
         get;
         set;

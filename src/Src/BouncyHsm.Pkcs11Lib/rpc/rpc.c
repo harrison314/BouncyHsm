@@ -12488,8 +12488,8 @@ int Ckp_CkPkcs5Pbkd2Params2_Deserialize(cmp_ctx_t* ctx, const cmp_object_t* star
   result = cmph_read_nullable_binary(ctx, &value->SaltSourceData);
   if (result != NMRPC_OK) return log_serialization_error(result, __FUNCTION__, __LINE__ - 1, "deserialize field SaltSourceData");
 
-  result = cmp_read_uint(ctx, &value->Iterations);
-  if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, "deserialize field Iterations");
+  result = cmp_read_ulong(ctx, &value->Iterations);
+   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, "deserialize field Iterations");
 
   result = cmp_read_uint(ctx, &value->Prf);
   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, "deserialize field Prf");
