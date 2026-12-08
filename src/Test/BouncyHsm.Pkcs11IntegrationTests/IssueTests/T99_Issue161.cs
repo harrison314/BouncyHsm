@@ -41,6 +41,32 @@ public class T99_Issue161
     }
 
     [TestMethod]
+    public void DeriveKey_ProtectedBaseWithFullLengthValueLen_Succeeds()
+    {
+        Pkcs11InteropFactories factories = new Pkcs11InteropFactories();
+        using IPkcs11Library library = factories.Pkcs11LibraryFactory.LoadPkcs11Library(factories,
+            AssemblyTestConstants.P11LibPath,
+            AppType.SingleThreaded);
+
+        List<ISlot> slots = library.GetSlotList(SlotsType.WithTokenPresent);
+        ISlot slot = slots.SelectTestSlot();
+
+        using ISession session = slot.OpenSession(SessionType.ReadWrite);
+        session.Login(CKU.CKU_USER, AssemblyTestConstants.UserPin);
+
+        IObjectHandle baseKey = this.CreateSecret(session, Utils.GetRandomBytes(16), sensitive: true, extractable: false);
+        List<IObjectAttribute> derivedAttributes = this.CreateDerivedAttributes(session.Factories, valueLen: 32, canEncrypt: true);
+
+        using Net.Pkcs11Interop.HighLevelAPI.MechanismParams.ICkKeyDerivationStringData mechanismParam =
+            factories.MechanismParamsFactory.CreateCkKeyDerivationStringData(Utils.GetRandomBytes(16));
+        using IMechanism mechanism = factories.MechanismFactory.Create(CKM.CKM_CONCATENATE_BASE_AND_DATA, mechanismParam);
+
+        IObjectHandle derivedKey = session.DeriveKey(mechanism, baseKey, derivedAttributes);
+        session.DestroyObject(derivedKey);
+        session.DestroyObject(baseKey);
+    }
+
+    [TestMethod]
     public void DeriveKey_ExtractProtectedBaseWithShortValueLen_ThrowsTemplateInconsistent()
     {
         Pkcs11InteropFactories factories = new Pkcs11InteropFactories();

@@ -57,18 +57,18 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
         byte[] secret = this.DeriveSecret(generalSecretKeyObject, sBaseKey, this.template);
         this.logger.LogInformation("Derived secret with length {secretLen}.", secret.Length);
 
-        if (this.SourceIsProtected(sBaseKey) && generalSecretKeyObject.GetSecret().Length < this.MinimalProtectedLength(sBaseKey, secret.Length))
-        {
-            throw new RpcPkcs11Exception(CKR.CKR_TEMPLATE_INCONSISTENT,
-            "The derived key would hold only part of a sensitive or unextractable key.");
-        }
-
         generalSecretKeyObject.SetSecret(secret);
 
         if (this.template.ContainsKey(CKA.CKA_VALUE_LEN))
         {
             uint requestdValueLen = this.template.GetRequiredAttributeUint(CKA.CKA_VALUE_LEN);
             this.TryUpdateValueLen(generalSecretKeyObject, (int)requestdValueLen);
+        }
+
+        if (this.SourceIsProtected(sBaseKey) && generalSecretKeyObject.GetSecret().Length < this.MinimalProtectedLength(sBaseKey, secret.Length))
+        {
+            throw new RpcPkcs11Exception(CKR.CKR_TEMPLATE_INCONSISTENT,
+            "The derived key would hold only part of a sensitive or unextractable key.");
         }
 
         generalSecretKeyObject.CkaLocal = false;
