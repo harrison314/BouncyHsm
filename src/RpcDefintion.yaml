@@ -1529,3 +1529,13 @@ Messages:
     Fields:
       CounterBits: uint32
       Cb: binary
+
+  Ckp_CkPkcs5Pbkd2Params2:
+    Summary: Represents CK_PKCS5_PBKD2_PARAMS2
+    Fields:
+      SaltSource: uint32
+      SaltSourceData: binary?
+      Iterations: uint64
+      Prf: uint32
+      PrfData: binary?
+      PasswordUtf8: binary?
