@@ -28,6 +28,12 @@ public class StorageObjectsFacade : IStorageObjectsFacade
     {
         this.logger.LogTrace("Entering to GetStorageObjects with slotId {slotId}, skip {skip}, take {take}.", slotId, skip, take);
 
+        if (await this.persistentRepository.GetSlot(slotId, cancellationToken) == null)
+        {
+            this.logger.LogError("Slot with slotId {slotId} not found.", slotId);
+            return new DomainResult<StorageObjectsList>.NotFound();
+        }
+
         FindObjectSpecification specification = new FindObjectSpecification(new Dictionary<CKA, IAttributeValue>(), true);
         IReadOnlyList<StorageObject> allObjects = await this.persistentRepository.FindObjects(slotId, specification, cancellationToken);
 
@@ -244,7 +250,7 @@ public class StorageObjectsFacade : IStorageObjectsFacade
     private StorageObjectInfo BuildInfo(StorageObject storageObject, string description)
     {
         string? ckaIdHex = storageObject.GetValue(CKA.CKA_ID, CryptoApiObjectGetValueMode.Default)
-            .MatchOk<string?>(ok => HexConvertor.GetString(ok.Value.AsByteArray()),
+            .MatchOk<string?>(ok => Convert.ToHexString(ok.Value.AsByteArray()),
             () => null);
 
         CKK? keyType = storageObject.GetValue(CKA.CKA_KEY_TYPE, CryptoApiObjectGetValueMode.Default)

@@ -14,10 +14,28 @@ namespace BouncyHsm.Core.Tests.UseCases.Implementation;
 [TestClass]
 public class StorageObjectsFacadeTests
 {
+    private static SlotEntity CreateSlot()
+    {
+        return new SlotEntity()
+        {
+            Description = "description",
+            Id = Guid.NewGuid(),
+            SlotId = 12,
+            Token = new TokenInfo()
+            {
+                Label = "Label",
+                SerialNumber = "000011"
+            }
+        };
+    }
+
     [TestMethod]
     public async Task GetStorageObjects_Call_Success()
     {
         Mock<IPersistentRepository> repository = new Mock<IPersistentRepository>(MockBehavior.Strict);
+        repository.Setup(t => t.GetSlot(12U, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(CreateSlot())
+            .Verifiable();
         repository.Setup(t => t.FindObjects(12U, It.IsNotNull<FindObjectSpecification>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<StorageObject>()
             {
@@ -44,6 +62,22 @@ public class StorageObjectsFacadeTests
         Assert.AreEqual("certificate1", result.Objects[1].CkLabel);
         Assert.IsNotNull(result.Objects[1].CkIdHex);
 
+        repository.VerifyAll();
+    }
+
+    [TestMethod]
+    public async Task GetStorageObjects_SlotNotFound_NotFound()
+    {
+        Mock<IPersistentRepository> repository = new Mock<IPersistentRepository>(MockBehavior.Strict);
+        repository.Setup(t => t.GetSlot(12U, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(null as SlotEntity)
+            .Verifiable();
+
+        StorageObjectsFacade storageObjectFacade = new StorageObjectsFacade(repository.Object, new NullLogger<StorageObjectsFacade>());
+
+        DomainResult<StorageObjectsList> domainResult = await storageObjectFacade.GetStorageObjects(12U, 0, 10, default);
+
+        Assert.IsInstanceOfType(domainResult, typeof(DomainResult<StorageObjectsList>.NotFound));
         repository.VerifyAll();
     }
 

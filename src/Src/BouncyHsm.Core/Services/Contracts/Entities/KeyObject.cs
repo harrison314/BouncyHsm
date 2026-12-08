@@ -87,9 +87,19 @@ public abstract class KeyObject : StorageObject
         }
     }
 
-    public bool MechanismIsAllowed(CKM mechanism)
+    public CheckMechanismResult MechanismIsAllowed(CKM mechanism)
     {
-        return this.values[CKA.CKA_ALLOWED_MECHANISMS].AsUintArray().Contains((uint)mechanism);
+        if (this.values[CKA.CKA_ALLOWED_MECHANISMS].AsUintArray().Contains((uint)mechanism))
+        {
+            return CheckMechanismResult.Allowed;
+        }
+
+        if (this.GetAllovedMechanism().Contains(mechanism))
+        {
+            return CheckMechanismResult.NotAllowed;
+        }
+
+        return CheckMechanismResult.InvalidMechanism;
     }
 
     protected abstract CKM[] GetAllovedMechanism();
