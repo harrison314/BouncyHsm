@@ -9,6 +9,11 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
     protected readonly ILogger logger;
     private IReadOnlyDictionary<CKA, IAttributeValue>? template;
 
+    protected virtual bool CopiesKeyBytes
+    {
+        get => false;
+    }
+
     protected DeriveKeyGeneratorBase(ILogger logger)
     {
         this.logger = logger;
@@ -32,7 +37,7 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
         if (baseKey is not SecretKeyObject)
         {
             this.logger.LogError("Base key handle is invalid  is {baseKey}. Excepted SecretKeyObject.", baseKey);
-            throw new RpcPkcs11Exception(CKR.CKR_KEY_TYPE_INCONSISTENT,
+            throw new RpcPkcs11Exception(CKR.CKR_KEY_HANDLE_INVALID,
               $"Base key handle is invalid, is not SecretKeyObject.");
         }
 
@@ -58,6 +63,12 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
         {
             uint requestdValueLen = this.template.GetRequiredAttributeUint(CKA.CKA_VALUE_LEN);
             this.TryUpdateValueLen(generalSecretKeyObject, (int)requestdValueLen);
+        }
+
+        if (this.SourceIsProtected(sBaseKey) && generalSecretKeyObject.GetSecret().Length < this.MinimalProtectedLength(sBaseKey, secret.Length))
+        {
+            throw new RpcPkcs11Exception(CKR.CKR_TEMPLATE_INCONSISTENT,
+            "The derived key would hold only part of a sensitive or unextractable key.");
         }
 
         generalSecretKeyObject.CkaLocal = false;
@@ -92,6 +103,11 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
 
     protected virtual void UpdatePropertiesAfterCeate(SecretKeyObject generalSecretKeyObject, SecretKeyObject baseKey, IReadOnlyDictionary<CKA, IAttributeValue> template)
     {
+        if (this.CopiesKeyBytes)
+        {
+            this.ApplySourceProtection(generalSecretKeyObject, baseKey);
+        }
+
         if (baseKey.CkaAlwaysSensitive)
         {
             generalSecretKeyObject.CkaAlwaysSensitive = generalSecretKeyObject.CkaSensitive;
@@ -109,6 +125,16 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
         {
             generalSecretKeyObject.CkaNewerExtractable = false;
         }
+    }
+
+    protected virtual bool SourceIsProtected(SecretKeyObject baseKey)
+    {
+        return this.CopiesKeyBytes && (baseKey.CkaSensitive || !baseKey.CkaExtractable);
+    }
+
+    protected virtual int MinimalProtectedLength(SecretKeyObject baseKey, int fullLength)
+    {
+        return fullLength;
     }
 
     protected void ApplySourceProtection(SecretKeyObject derivedKey, SecretKeyObject sourceKey)

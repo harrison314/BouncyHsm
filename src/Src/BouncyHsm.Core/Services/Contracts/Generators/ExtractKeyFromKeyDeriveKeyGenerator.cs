@@ -11,6 +11,11 @@ internal class ExtractKeyFromKeyDeriveKeyGenerator : DeriveKeyGeneratorBase
 {
     private readonly int extractParams;
 
+    protected override bool CopiesKeyBytes
+    {
+        get => true;
+    }
+
     public ExtractKeyFromKeyDeriveKeyGenerator(int extractParams, ILogger<ExtractKeyFromKeyDeriveKeyGenerator> logger)
         : base(logger)
     {
@@ -47,9 +52,13 @@ internal class ExtractKeyFromKeyDeriveKeyGenerator : DeriveKeyGeneratorBase
         return this.Extract(baseSeecret, this.extractParams, length);
     }
 
+    protected override int MinimalProtectedLength(SecretKeyObject baseKey, int fullLength)
+    {
+        return baseKey.GetSecret().Length;
+    }
+
     protected override void UpdatePropertiesAfterCeate(SecretKeyObject generalSecretKeyObject, SecretKeyObject baseKey, IReadOnlyDictionary<CKA, IAttributeValue> template)
     {
-        this.ApplySourceProtection(generalSecretKeyObject, baseKey);
         base.UpdatePropertiesAfterCeate(generalSecretKeyObject, baseKey, template);
         generalSecretKeyObject.CkaKeyGenMechanism = CKM.CKM_EXTRACT_KEY_FROM_KEY;
     }
