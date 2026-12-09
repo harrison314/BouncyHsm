@@ -103,6 +103,11 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
 
     protected virtual void UpdatePropertiesAfterCeate(SecretKeyObject generalSecretKeyObject, SecretKeyObject baseKey, IReadOnlyDictionary<CKA, IAttributeValue> template)
     {
+        if (this.CopiesKeyBytes)
+        {
+            this.ApplySourceProtection(generalSecretKeyObject, baseKey);
+        }
+
         if (baseKey.CkaAlwaysSensitive)
         {
             generalSecretKeyObject.CkaAlwaysSensitive = generalSecretKeyObject.CkaSensitive;

@@ -38,6 +38,11 @@ internal class ConcatBaseAndDataDeriveKeyGenerator : DeriveKeyGeneratorBase
         generalSecretKeyObject.CkaKeyGenMechanism = CKM.CKM_CONCATENATE_BASE_AND_DATA;
     }
 
+    protected override int MinimalProtectedLength(SecretKeyObject baseKey, int fullLength)
+    {
+        return baseKey.GetSecret().Length;
+    }
+
     public override string ToString()
     {
         return "ConcatBaseAndData";
