@@ -193,6 +193,8 @@ public class SlotFacade : ISlotFacade
                 return new VoidDomainResult.InvalidInput("Slot can not simulate qualified area - can not use CKU_CONTEXT_SPECIFIC user type.");
             }
 
+            using IDisposable? writeLock = await TokenReadWriteLocks.AcquireWrite(slot.SlotId, cancellationToken);
+
             await this.persistentRepository.SetPin(slot,
                 pinData.UserType,
                 pinData.NewPin,

@@ -3,6 +3,7 @@ using BouncyHsm.Core.Services.Contracts;
 using BouncyHsm.Core.Services.Contracts.Entities;
 using BouncyHsm.Core.Services.Contracts.P11;
 using BouncyHsm.Core.Services.P11Handlers.Common;
+using BouncyHsm.Core.Services.Utils;
 using Microsoft.Extensions.Logging;
 using System.Text;
 
@@ -36,6 +37,8 @@ public partial class LoginHandler : IRpcRequestHandler<LoginRequest, LoginEnvelo
         IP11Session p11Session = memorySession.EnsureSession(request.SessionId);
         SlotEntity slot = await this.hwServices.Persistence.EnsureSlot(p11Session.SlotId, true, cancellationToken);
 
+        using IDisposable? readLock = await TokenReadWriteLocks.AcquireRead(slot.SlotId, cancellationToken);
+        
         CKU userType = (CKU)request.UserType;
         if (!Enum.IsDefined(userType))
         {
