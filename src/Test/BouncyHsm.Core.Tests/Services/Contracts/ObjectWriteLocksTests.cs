@@ -1,10 +1,10 @@
 ﻿using BouncyHsm.Core.Services.Contracts.Entities;
-using BouncyHsm.Core.Services.Contracts;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using BouncyHsm.Core.Services.Utils;
 
 namespace BouncyHsm.Core.Tests.Services.Contracts;
 

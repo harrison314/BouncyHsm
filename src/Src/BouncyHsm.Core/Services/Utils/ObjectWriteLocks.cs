@@ -1,11 +1,11 @@
 ﻿using BouncyHsm.Core.Services.Contracts.Entities;
 
-namespace BouncyHsm.Core.Services.Contracts;
+namespace BouncyHsm.Core.Services.Utils;
 
 /// <summary>
 /// Process-wide write lock for stateful key objects (<see cref="HssPrivateKeyObject"/>, e.g. HSS private keys).
 /// </summary>
-public static class ObjectWriteLocks
+internal static class ObjectWriteLocks
 {
     private static readonly Dictionary<Guid, LockEntry> entries = new Dictionary<Guid, LockEntry>();
 
