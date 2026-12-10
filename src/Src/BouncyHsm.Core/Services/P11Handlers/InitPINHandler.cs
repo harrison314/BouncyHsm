@@ -3,6 +3,7 @@ using BouncyHsm.Core.Services.Contracts;
 using BouncyHsm.Core.Services.Contracts.Entities;
 using BouncyHsm.Core.Services.Contracts.P11;
 using BouncyHsm.Core.Services.P11Handlers.Common;
+using BouncyHsm.Core.Services.Utils;
 using Microsoft.Extensions.Logging;
 using System.Text;
 
@@ -41,6 +42,8 @@ public partial class InitPINHandler : IRpcRequestHandler<InitPinRequest, InitPin
                 Rv = (uint)CKR.CKR_SESSION_READ_ONLY
             };
         }
+
+        using IDisposable? writeLock = await TokenReadWriteLocks.AcquireWrite(p11Session.SlotId, cancellationToken);
 
         SlotEntity slot = await this.hwServices.Persistence.EnsureSlot(p11Session.SlotId, true, cancellationToken);
 
