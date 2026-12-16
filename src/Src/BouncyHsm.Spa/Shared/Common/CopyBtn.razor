@@ -3,8 +3,8 @@
 @inject IJSRuntime JsRuntime
 @inject IBlazorStrap blazorStrap
 
-<button type="button" class="btn btn-outline-light btn-sm text-primary" @onclick="CopyToClipboard">
-    <i class="icon-Clipboard icon-1x"></i>
+<button type="button" class="btn btn-outline-light btn-sm text-primary" title="Copy to clipboard" @onclick="CopyToClipboard">
+    <i class="icon-Clipboard icon-1x" aria-hidden="true"></i>
 </button>
 
 @code {
