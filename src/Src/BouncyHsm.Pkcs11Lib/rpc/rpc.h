@@ -197,6 +197,7 @@ typedef struct _Ckp_CkSp800_108PrfDataParams Ckp_CkSp800_108PrfDataParams;
 typedef struct _Ckp_CkSp800_108KdfParams Ckp_CkSp800_108KdfParams;
 typedef struct _Ckp_Ck800_108FeedbackKdfParams Ckp_Ck800_108FeedbackKdfParams;
 typedef struct _Ckp_CkAesCtrParams Ckp_CkAesCtrParams;
+typedef struct _Ckp_CkPkcs5Pbkd2Params2 Ckp_CkPkcs5Pbkd2Params2;
 
 typedef struct _Binary Binary;
 
@@ -2263,6 +2264,20 @@ typedef struct _Ckp_CkAesCtrParams
 int Ckp_CkAesCtrParams_Serialize(cmp_ctx_t* ctx, Ckp_CkAesCtrParams* value);
 int Ckp_CkAesCtrParams_Deserialize(cmp_ctx_t* ctx, const cmp_object_t* start_obj, Ckp_CkAesCtrParams* value);
 int Ckp_CkAesCtrParams_Release(Ckp_CkAesCtrParams* value);
+
+typedef struct _Ckp_CkPkcs5Pbkd2Params2
+{
+    uint32_t SaltSource;
+    Binary* SaltSourceData;
+    uint64_t Iterations;
+    uint32_t Prf;
+    Binary* PrfData;
+    Binary* PasswordUtf8;
+} Ckp_CkPkcs5Pbkd2Params2;
+
+int Ckp_CkPkcs5Pbkd2Params2_Serialize(cmp_ctx_t* ctx, Ckp_CkPkcs5Pbkd2Params2* value);
+int Ckp_CkPkcs5Pbkd2Params2_Deserialize(cmp_ctx_t* ctx, const cmp_object_t* start_obj, Ckp_CkPkcs5Pbkd2Params2* value);
+int Ckp_CkPkcs5Pbkd2Params2_Release(Ckp_CkPkcs5Pbkd2Params2* value);
 
 
 typedef void* (*nmrpc_malloc_fn_t)(size_t size);
