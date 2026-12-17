@@ -176,7 +176,7 @@ public class T15_Digest
     }
 
     [TestMethod]
-    public void Digest_DigetKey_Success()
+    public void Digest_DigestKey_Success()
     {
         Pkcs11InteropFactories factories = new Pkcs11InteropFactories();
         using IPkcs11Library library = factories.Pkcs11LibraryFactory.LoadPkcs11Library(factories,
@@ -202,7 +202,7 @@ public class T15_Digest
             factories.ObjectAttributeFactory.Create(CKA.CKA_TOKEN, true),
             factories.ObjectAttributeFactory.Create(CKA.CKA_PRIVATE, true),
             factories.ObjectAttributeFactory.Create(CKA.CKA_COPYABLE, false),
-            factories.ObjectAttributeFactory.Create(CKA.CKA_SENSITIVE, true),
+            factories.ObjectAttributeFactory.Create(CKA.CKA_SENSITIVE, false),
             factories.ObjectAttributeFactory.Create(CKA.CKA_EXTRACTABLE, true),
             factories.ObjectAttributeFactory.Create(CKA.CKA_DESTROYABLE, true),
             factories.ObjectAttributeFactory.Create(CKA.CKA_ID, ckId),

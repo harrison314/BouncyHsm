@@ -37,6 +37,15 @@ public partial class DigestKeyHandler : IRpcRequestHandler<DigestKeyRequest, Dig
 
         if (storageObject is SecretKeyObject secretKeyObject)
         {
+            if (secretKeyObject.CkaSensitive || !secretKeyObject.CkaExtractable)
+            {
+                this.logger.LogError("Key {keyId} is sensitive or unextractable. Returns CKR_KEY_INDIGESTIBLE.", secretKeyObject.Id);
+                return new DigestKeyEnvelope()
+                {
+                    Rv = (uint)CKR.CKR_KEY_INDIGESTIBLE
+                };
+            }
+
             digestSessionState.Update(secretKeyObject.GetSecret());
             this.logger.LogDebug("Update digest using key {keyId} - {keyType}.",
                 secretKeyObject.Id,

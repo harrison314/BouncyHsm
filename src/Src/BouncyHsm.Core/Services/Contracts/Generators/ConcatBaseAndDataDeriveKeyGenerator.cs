@@ -8,6 +8,11 @@ internal class ConcatBaseAndDataDeriveKeyGenerator : DeriveKeyGeneratorBase
 {
     private readonly byte[] data;
 
+    protected override bool CopiesKeyBytes
+    {
+        get => true;
+    }
+
     public ConcatBaseAndDataDeriveKeyGenerator(byte[] data, ILogger<ConcatBaseAndDataDeriveKeyGenerator> logger)
         : base(logger)
     {
@@ -29,9 +34,13 @@ internal class ConcatBaseAndDataDeriveKeyGenerator : DeriveKeyGeneratorBase
 
     protected override void UpdatePropertiesAfterCeate(SecretKeyObject generalSecretKeyObject, SecretKeyObject baseKey, IReadOnlyDictionary<CKA, IAttributeValue> template)
     {
-        this.ApplySourceProtection(generalSecretKeyObject, baseKey);
         base.UpdatePropertiesAfterCeate(generalSecretKeyObject, baseKey, template);
         generalSecretKeyObject.CkaKeyGenMechanism = CKM.CKM_CONCATENATE_BASE_AND_DATA;
+    }
+
+    protected override int MinimalProtectedLength(SecretKeyObject baseKey, int fullLength)
+    {
+        return baseKey.GetSecret().Length;
     }
 
     public override string ToString()

@@ -1,10 +1,14 @@
 ﻿using BouncyHsm.Core.Rpc;
 using BouncyHsm.Core.Services.Contracts;
+using BouncyHsm.Core.Services.Contracts.Encapsulators;
 using BouncyHsm.Core.Services.Contracts.Entities;
 using BouncyHsm.Core.Services.Contracts.Generators;
 using BouncyHsm.Core.Services.Contracts.P11;
 using BouncyHsm.Core.Services.P11Handlers.Common;
 using Microsoft.Extensions.Logging;
+using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Encodings;
+using Org.BouncyCastle.Crypto.Engines;
 
 namespace BouncyHsm.Core.Services.P11Handlers;
 
@@ -100,7 +104,36 @@ public partial class GenerateKeyHandler : IRpcRequestHandler<GenerateKeyRequest,
             CKM.CKM_BLAKE2B_384_KEY_GEN => new GenericSecretHmacKeyGenerator(CKM.CKM_BLAKE2B_384_KEY_GEN, CKK.CKK_BLAKE2B_384_HMAC, this.loggerFactory.CreateLogger<GenericSecretHmacKeyGenerator>()),
             CKM.CKM_BLAKE2B_512_KEY_GEN => new GenericSecretHmacKeyGenerator(CKM.CKM_BLAKE2B_512_KEY_GEN, CKK.CKK_BLAKE2B_512_HMAC, this.loggerFactory.CreateLogger<GenericSecretHmacKeyGenerator>()),
 
+            CKM.CKM_PKCS5_PBKD2 => new Pkcs5Pbkd2KeyGenerator(this.GetPkcs5Pbkd2MechanismParam(mechanism), this.loggerFactory.CreateLogger<Pkcs5Pbkd2KeyGenerator>()),
+
             _ => throw new RpcPkcs11Exception(CKR.CKR_MECHANISM_INVALID, $"Invalid mechanism {ckMechanism} for generate key.")
         };
     }
+
+    private Ckp_CkPkcs5Pbkd2Params2 GetPkcs5Pbkd2MechanismParam(MechanismValue mechanism)
+    {
+        this.logger.LogTrace("Entering to GetPkcs5Pbkd2MechanismParam.");
+
+        try
+        {
+            Ckp_CkPkcs5Pbkd2Params2 pkcs5Pbkd2Params2 = MessagePack.MessagePackSerializer.Deserialize<Ckp_CkPkcs5Pbkd2Params2>(mechanism.MechanismParamMp, MessagepackBouncyHsmResolver.GetOptions());
+
+            if (this.logger.IsEnabled(LogLevel.Trace))
+            {
+                this.logger.LogTrace("Using CK_PKCS5_PBKD2_PARAMS2 params with salt source {SaltSource}, salt len {SaltLen}, password len {PasswordLen}, iterations {Iterations}.",
+                    (CKZ)pkcs5Pbkd2Params2.SaltSource,
+                    pkcs5Pbkd2Params2.SaltSourceData?.Length ?? 0,
+                    pkcs5Pbkd2Params2.PasswordUtf8?.Length ?? 0,
+                    pkcs5Pbkd2Params2.Iterations);
+            }
+
+            return pkcs5Pbkd2Params2;
+        }
+        catch (Exception ex)
+        {
+            this.logger.LogError(ex, "Error in builds {MechanismType} from parameter.", (CKM)mechanism.MechanismType);
+            throw new RpcPkcs11Exception(CKR.CKR_MECHANISM_PARAM_INVALID, $"Invalid parameter for mechanism {(CKM)mechanism.MechanismType}.", ex);
+        }
+    }
 }
+

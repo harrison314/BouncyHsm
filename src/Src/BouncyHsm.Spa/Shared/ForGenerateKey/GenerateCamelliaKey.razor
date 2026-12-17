@@ -88,6 +88,8 @@ else
         </div>
 
         <div class="justify-content-end pt-4">
+            <PkcsWarning />
+
             <button type="submit" class="btn btn-primary"><span class="icon-plus icon-1x"></span> Submit</button>
         </div>
     </EditForm>
@@ -173,10 +175,10 @@ else
         internal GenerateCamelliaKeyRequestDto ToDto()
         {
             return new GenerateCamelliaKeyRequestDto()
-                {
-                    Size = this.KeySize,
-                    KeyAttributes = this.ToGenerateKeyAttributesDto()
-                };
+            {
+                Size = this.KeySize,
+                KeyAttributes = this.ToGenerateKeyAttributesDto()
+            };
         }
     }
 

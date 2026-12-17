@@ -1286,6 +1286,62 @@ static int CreateCkSp800_108FeedbackKdfParams(MechanismValue* value, CK_MECHANIS
     return result;
 }
 
+static int CreateCkp_CkPkcs5Pbkd2Params2(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
+{
+    LOG_TRACE_ENTERING_TO_FUNCTION();
+
+    int result = NMRPC_FATAL_ERROR;
+
+    if (pMechanism->ulParameterLen != sizeof(CK_PKCS5_PBKD2_PARAMS2))
+    {
+        log_message(LOG_LEVEL_ERROR, "Expected CK_PKCS5_PBKD2_PARAMS2 in mechanism.");
+        return NMRPC_FATAL_ERROR;
+    }
+
+    CK_PKCS5_PBKD2_PARAMS2* pbkdf2params = (CK_PKCS5_PBKD2_PARAMS2*)pMechanism->pParameter;
+    Ckp_CkPkcs5Pbkd2Params2 ckPkcs5Pbkd2Params2 = { 0 };
+
+    Binary saltSourceData = { 0 };
+    Binary prfData = { 0 };
+    Binary passwordUtf8 = { 0 };
+
+    ckPkcs5Pbkd2Params2.SaltSource = (uint32_t)pbkdf2params->saltSource;
+
+    if (pbkdf2params->pSaltSourceData != NULL)
+    {
+        saltSourceData.data = (uint8_t*)pbkdf2params->pSaltSourceData;
+        saltSourceData.size = (size_t)pbkdf2params->ulSaltSourceDataLen;
+
+        ckPkcs5Pbkd2Params2.SaltSourceData = &saltSourceData;
+    }
+
+    ckPkcs5Pbkd2Params2.Iterations = (uint64_t)pbkdf2params->iterations;
+    ckPkcs5Pbkd2Params2.Prf = (uint32_t)pbkdf2params->prf;
+
+    if (pbkdf2params->pPrfData != NULL)
+    {
+        prfData.data = (uint8_t*)pbkdf2params->pPrfData;
+        prfData.size = (size_t)pbkdf2params->ulPrfDataLen;
+
+        ckPkcs5Pbkd2Params2.PrfData = &prfData;
+    }
+
+    if (pbkdf2params->pPassword != NULL)
+    {
+        passwordUtf8.data = (uint8_t*)pbkdf2params->pPassword;
+        passwordUtf8.size = (size_t)pbkdf2params->ulPasswordLen;
+        ckPkcs5Pbkd2Params2.PasswordUtf8 = &passwordUtf8;
+    }
+
+    result = nmrpc_writeAsBinary(&ckPkcs5Pbkd2Params2, (SerializeFnPtr_t)Ckp_CkPkcs5Pbkd2Params2_Serialize, &value->MechanismParamMp);
+    if (result != NMRPC_OK)
+    {
+        log_message(LOG_LEVEL_ERROR, "Failed call nmrpc_writeAsBinary in %s with result code %i.", __FUNCTION__, result);
+    }
+
+    return result;
+}
+
 int MechanismValue_Create(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
     LOG_TRACE_ENTERING_TO_FUNCTION();
@@ -1460,6 +1516,10 @@ int MechanismValue_Create(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 
     case CKM_SP800_108_FEEDBACK_KDF:
         return CreateCkSp800_108FeedbackKdfParams(value, pMechanism);
+        break;
+
+    case CKM_PKCS5_PBKD2:
+        return CreateCkp_CkPkcs5Pbkd2Params2(value, pMechanism);
         break;
 
     default:

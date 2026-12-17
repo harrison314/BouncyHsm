@@ -8,6 +8,11 @@ internal class ConcatBaseAndKeyDeriveKeyGenerator : DeriveKeyGeneratorBase
 {
     private readonly SecretKeyObject otherKey;
 
+    protected override bool CopiesKeyBytes
+    {
+        get => true;
+    }
+
     public ConcatBaseAndKeyDeriveKeyGenerator(SecretKeyObject otherKey, ILogger<ConcatBaseAndKeyDeriveKeyGenerator> logger)
         : base(logger)
     {
@@ -72,5 +77,10 @@ internal class ConcatBaseAndKeyDeriveKeyGenerator : DeriveKeyGeneratorBase
     public override string ToString()
     {
         return "ConcatBaseAndKey";
+    }
+
+    protected override bool SourceIsProtected(SecretKeyObject baseKey)
+    {
+        return base.SourceIsProtected(baseKey) || this.otherKey.CkaSensitive || !this.otherKey.CkaExtractable;
     }
 }

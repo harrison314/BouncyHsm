@@ -12434,6 +12434,99 @@ int Ckp_CkAesCtrParams_Release(Ckp_CkAesCtrParams* value)
   Binary_Release(&value->Cb);
     return NMRPC_OK;
 }
+int Ckp_CkPkcs5Pbkd2Params2_Serialize(cmp_ctx_t* ctx, Ckp_CkPkcs5Pbkd2Params2* value)
+{
+  if (ctx == NULL || value == NULL) return NMRPC_BAD_ARGUMENT;
+  int result = 0;
+
+    result = cmp_write_array(ctx, 6);
+   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, NULL);
+
+  result = cmp_write_uinteger(ctx, value->SaltSource);
+   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, NULL);
+
+  result = (value->SaltSourceData != NULL)? cmp_write_bin(ctx, value->SaltSourceData->data, (uint32_t)value->SaltSourceData->size) : cmp_write_nil(ctx);
+   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, NULL);
+
+  result = cmp_write_uinteger(ctx, value->Iterations);
+   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, NULL);
+
+  result = cmp_write_uinteger(ctx, value->Prf);
+   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, NULL);
+
+  result = (value->PrfData != NULL)? cmp_write_bin(ctx, value->PrfData->data, (uint32_t)value->PrfData->size) : cmp_write_nil(ctx);
+   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, NULL);
+
+  result = (value->PasswordUtf8 != NULL)? cmp_write_bin(ctx, value->PasswordUtf8->data, (uint32_t)value->PasswordUtf8->size) : cmp_write_nil(ctx);
+   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, NULL);
+
+    return NMRPC_OK;
+}
+
+int Ckp_CkPkcs5Pbkd2Params2_Deserialize(cmp_ctx_t* ctx, const cmp_object_t* start_obj_ptr, Ckp_CkPkcs5Pbkd2Params2* value)
+{
+  if (ctx == NULL || value == NULL) return NMRPC_BAD_ARGUMENT;
+  int result = 0;
+  cmp_object_t start_obj;
+  cmp_object_t tmp_obj;
+  uint32_t array_size;
+
+   USE_VARIABLE(tmp_obj);
+  if (start_obj_ptr == NULL)
+  {
+    result = cmp_read_object(ctx, &start_obj);
+    if (!result){ NMRPC_LOG_ERR_TEXT("Can not read token."); return NMRPC_DESERIALIZE_ERR; }
+    start_obj_ptr = &start_obj;
+  }
+
+  result = cmp_object_as_array(start_obj_ptr, &array_size);
+  if (!result || array_size != 6) { NMRPC_LOG_ERR_TEXT("Incorrect field count."); return NMRPC_DESERIALIZE_ERR; }
+
+  result = cmp_read_uint(ctx, &value->SaltSource);
+  if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, "deserialize field SaltSource");
+
+  result = cmph_read_nullable_binary(ctx, &value->SaltSourceData);
+  if (result != NMRPC_OK) return log_serialization_error(result, __FUNCTION__, __LINE__ - 1, "deserialize field SaltSourceData");
+
+  result = cmp_read_ulong(ctx, &value->Iterations);
+   if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, "deserialize field Iterations");
+
+  result = cmp_read_uint(ctx, &value->Prf);
+  if (!result) return log_serialization_error(NMRPC_FATAL_ERROR, __FUNCTION__, __LINE__ - 1, "deserialize field Prf");
+
+  result = cmph_read_nullable_binary(ctx, &value->PrfData);
+  if (result != NMRPC_OK) return log_serialization_error(result, __FUNCTION__, __LINE__ - 1, "deserialize field PrfData");
+
+  result = cmph_read_nullable_binary(ctx, &value->PasswordUtf8);
+  if (result != NMRPC_OK) return log_serialization_error(result, __FUNCTION__, __LINE__ - 1, "deserialize field PasswordUtf8");
+
+    return NMRPC_OK;
+}
+
+int Ckp_CkPkcs5Pbkd2Params2_Release(Ckp_CkPkcs5Pbkd2Params2* value)
+{
+     if (value == NULL) return NMRPC_BAD_ARGUMENT;
+
+  if (value->SaltSourceData != NULL)
+  {
+      Binary_Release(value->SaltSourceData);
+      free((void*)value->SaltSourceData);
+      value->SaltSourceData = NULL;
+  }
+  if (value->PrfData != NULL)
+  {
+      Binary_Release(value->PrfData);
+      free((void*)value->PrfData);
+      value->PrfData = NULL;
+  }
+  if (value->PasswordUtf8 != NULL)
+  {
+      Binary_Release(value->PasswordUtf8);
+      free((void*)value->PasswordUtf8);
+      value->PasswordUtf8 = NULL;
+  }
+    return NMRPC_OK;
+}
 int nmrpc_call_Ping(nmrpc_global_context_t* ctx, PingRequest* request, PingEnvelope* response)
 {
     log_message(LOG_LEVEL_INFO, "Call RPC function %s", __FUNCTION__);

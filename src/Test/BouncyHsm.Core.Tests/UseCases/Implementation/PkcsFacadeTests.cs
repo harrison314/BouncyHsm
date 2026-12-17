@@ -12,6 +12,21 @@ namespace BouncyHsm.Core.Tests.UseCases.Implementation;
 [TestClass]
 public class PkcsFacadeTests
 {
+    private static SlotEntity CreateSlot()
+    {
+        return new SlotEntity()
+        {
+            Description = "description",
+            Id = Guid.NewGuid(),
+            SlotId = 12,
+            Token = new TokenInfo()
+            {
+                Label = "Label",
+                SerialNumber = "000011"
+            }
+        };
+    }
+
     [TestMethod]
     [DataRow(PrivateKeyImportMode.Local, true, 0)]
     [DataRow(PrivateKeyImportMode.Local, false, 0)]
@@ -72,6 +87,9 @@ public class PkcsFacadeTests
         MlDsaPrivateKeyObject mlDsa = new MlDsaPrivateKeyObject() { Id = Guid.NewGuid(), CkaLabel = "mldsa", CkaId = new byte[] { 2 } };
 
         Mock<IPersistentRepository> repository = new Mock<IPersistentRepository>(MockBehavior.Strict);
+        repository.Setup(t => t.GetSlot(12U, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(CreateSlot())
+            .Verifiable();
         repository.Setup(t => t.FindObjects(12U, It.IsNotNull<FindObjectSpecification>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<StorageObject>() { hss, mlDsa });
 
@@ -87,6 +105,22 @@ public class PkcsFacadeTests
         PkcsObjectInfo mlDsaInfo = objects.Objects.Single(t => t.CkaLabel == "mldsa");
         Assert.IsTrue(mlDsaInfo.CanSign);
         Assert.IsTrue(mlDsaInfo.CanCreateCsr);
+    }
+
+    [TestMethod]
+    public async Task GetObjects_SlotNotFound_NotFound()
+    {
+        Mock<IPersistentRepository> repository = new Mock<IPersistentRepository>(MockBehavior.Strict);
+        repository.Setup(t => t.GetSlot(12U, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(null as SlotEntity)
+            .Verifiable();
+
+        PkcsFacade pkcsFacade = new PkcsFacade(repository.Object, TimeProvider.System, new NullLogger<PkcsFacade>());
+
+        DomainResult<PkcsObjects> result = await pkcsFacade.GetObjects(12U, default);
+
+        Assert.IsInstanceOfType(result, typeof(DomainResult<PkcsObjects>.NotFound));
+        repository.VerifyAll();
     }
 
     [TestMethod]

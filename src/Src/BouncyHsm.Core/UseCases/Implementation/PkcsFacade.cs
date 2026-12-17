@@ -112,6 +112,12 @@ public class PkcsFacade : IPkcsFacade
     {
         this.logger.LogTrace("Entering to GetObjects with slotId {slotId}.", slotId);
 
+        if (await this.persistentRepository.GetSlot(slotId, cancellationToken) == null)
+        {
+            this.logger.LogError("Slot with slotId {slotId} not found.", slotId);
+            return new DomainResult<PkcsObjects>.NotFound();
+        }
+
         IEnumerable<PrivateKeyObject> privateKeys = await this.FindObjects<PrivateKeyObject>(slotId, CKO.CKO_PRIVATE_KEY, cancellationToken);
         IEnumerable<PublicKeyObject> publicKeys = await this.FindObjects<PublicKeyObject>(slotId, CKO.CKO_PUBLIC_KEY, cancellationToken);
         IEnumerable<X509CertificateObject> certificates = await this.FindObjects<X509CertificateObject>(slotId,
