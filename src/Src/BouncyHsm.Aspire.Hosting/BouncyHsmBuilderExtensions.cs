@@ -82,4 +82,36 @@ public static class BouncyHsmBuilderExtensions
 
         return builder;
     }
+
+    [AspireExport]
+    public static IResourceBuilder<BouncyHsmResource> WithDatabaseFile(this IResourceBuilder<BouncyHsmResource> builder, string databaseFilePath)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder = builder.WithEnvironment("BouncyHsm_PersistenceStorageType", "LiteDb");
+
+        builder.WithContainerFiles("/var/BouncyHsm/BouncyHsm.db",
+            databaseFilePath,
+            1654,
+            1654,
+            UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.UserRead | UnixFileMode.UserWrite);
+
+        return builder;
+    }
+
+    [AspireExport]
+    public static IResourceBuilder<BouncyHsmResource> WithProfile(this IResourceBuilder<BouncyHsmResource> builder, string profileFilePath)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder = builder.WithEnvironment("BouncyHsm_BouncyHsmSetup__ProfileFilePath", "/var/BouncyHsm/Profile.json");
+
+        builder.WithContainerFiles("/var/BouncyHsm/Profile.json",
+            profileFilePath,
+            1654,
+            1654,
+            UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.UserRead | UnixFileMode.UserWrite);
+
+        return builder;
+    }
 }

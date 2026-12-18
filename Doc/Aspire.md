@@ -32,6 +32,9 @@ var bouncyHsm = builder.AddBouncyHsm("bouncyhsm")
             ckaId: Encoding.UTF8.GetBytes("AES-key"), ckaLabel: "AES-key",
             hints: BouncyHsmPemHint.ForEncryption | BouncyHsmPemHint.ForWrap); // import PEM objects
 
+// .WithDatabaseFile("../Test/BouncyHsm.db") // Copy and use database file into container
+// .WithProfile("../Test/profile.json") // Copy and use profile file into container
+
 builder.AddDotnetProject("exampleapi", "../ExampleApi/ExampleApi.csproj")
      .WaitForStart(bouncyHsm)
      .WithBouncyHsmApiReference(bouncyHsm) // reference HTTP endpoint for BouncyHSM API
