@@ -1,5 +1,4 @@
-﻿using BouncyHsm.Core.Services.Contracts.Entities;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -7,14 +6,21 @@ namespace BouncyHsm.Core.Services.Utils;
 
 internal static class TokenReadWriteLocks
 {
-    private static readonly AsyncReaderWriterLock asyncReaderWriterLock = new AsyncReaderWriterLock();
+    //TODO: If performance issues arise, create a separate lock for each slot. Like as ObjectWriteLocks.
+
+    private static readonly AsyncReaderWriterLock globalLock = new AsyncReaderWriterLock();
+
     public static async ValueTask<IDisposable?> AcquireRead(uint slotId, CancellationToken cancellationToken)
     {
-        return await asyncReaderWriterLock.EnterReadAsync(cancellationToken);
+        System.Diagnostics.Debug.Assert(slotId != 0);
+
+        return await globalLock.EnterReadAsync(cancellationToken);
     }
 
     public static async ValueTask<IDisposable?> AcquireWrite(uint slotId, CancellationToken cancellationToken)
     {
-        return await asyncReaderWriterLock.EnterWriteAsync(cancellationToken);
+        System.Diagnostics.Debug.Assert(slotId != 0);
+
+        return await globalLock.EnterWriteAsync(cancellationToken);
     }
 }
