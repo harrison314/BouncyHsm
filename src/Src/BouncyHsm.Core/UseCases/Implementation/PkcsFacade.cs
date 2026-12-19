@@ -2,6 +2,7 @@
 using BouncyHsm.Core.Services.Contracts;
 using BouncyHsm.Core.Services.Contracts.Entities;
 using BouncyHsm.Core.Services.Contracts.P11;
+using BouncyHsm.Core.Services.Utils;
 using BouncyHsm.Core.UseCases.Contracts;
 using BouncyHsm.Core.UseCases.Implementation.Generators;
 using BouncyHsm.Core.UseCases.Implementation.Visitors;

@@ -1,6 +1,7 @@
 ﻿using BouncyHsm.Core.Services.Contracts;
 using BouncyHsm.Core.Services.Contracts.Entities;
 using BouncyHsm.Core.Services.Contracts.P11;
+using BouncyHsm.Core.Services.Utils;
 using Microsoft.Extensions.Logging;
 using Org.BouncyCastle.Pqc.Crypto.Lms;
 

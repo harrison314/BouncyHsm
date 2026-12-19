@@ -3,6 +3,7 @@ using BouncyHsm.Core.Services.Contracts;
 using BouncyHsm.Core.Services.Contracts.Entities;
 using BouncyHsm.Core.Services.Contracts.P11;
 using BouncyHsm.Core.Services.P11Handlers.Common;
+using BouncyHsm.Core.Services.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace BouncyHsm.Core.Services.P11Handlers;

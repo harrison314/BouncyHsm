@@ -4,6 +4,7 @@ using BouncyHsm.Core.Services.Contracts.Entities;
 using BouncyHsm.Core.Services.Contracts.P11;
 using BouncyHsm.Core.Services.P11Handlers;
 using BouncyHsm.Core.Services.P11Handlers.Common;
+using BouncyHsm.Core.Services.Utils;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Org.BouncyCastle.Crypto;
