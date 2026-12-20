@@ -4,7 +4,7 @@ using Net.Pkcs11Interop.HighLevelAPI;
 namespace BouncyHsm.Pkcs11IntegrationTests;
 
 [TestClass]
-public class T36_InitToken
+public class T36_InitPin
 {
     public TestContext? TestContext
     {
@@ -24,7 +24,6 @@ public class T36_InitToken
         ISlot slot = slots.SelectTestSlot();
 
         slot.InitToken(AssemblyTestConstants.SoPin, "TestLabel1");
-
         using ISession session = slot.OpenSession(SessionType.ReadWrite);
         session.Login(CKU.CKU_SO, AssemblyTestConstants.SoPin);
         session.InitPin("Foobar");
@@ -42,13 +41,20 @@ public class T36_InitToken
         List<ISlot> slots = library.GetSlotList(SlotsType.WithTokenPresent);
         ISlot slot = slots.SelectTestSlot();
 
-        slot.InitToken(AssemblyTestConstants.SoPin, "TestLabel1");
+        try
+        {
+            slot.InitToken(AssemblyTestConstants.SoPin, "TestLabel1");
 
-        using ISession session = slot.OpenSession(SessionType.ReadOnly);
-        session.Login(CKU.CKU_SO, AssemblyTestConstants.SoPin);
+            using ISession session = slot.OpenSession(SessionType.ReadOnly);
+            session.Login(CKU.CKU_SO, AssemblyTestConstants.SoPin);
 
-        Pkcs11Exception ex = Assert.Throws<Pkcs11Exception>(() => session.InitPin(AssemblyTestConstants.UserPin));
-        Assert.AreEqual(CKR.CKR_SESSION_READ_ONLY, ex.RV);
+            Pkcs11Exception ex = Assert.Throws<Pkcs11Exception>(() => session.InitPin(AssemblyTestConstants.UserPin));
+            Assert.AreEqual(CKR.CKR_SESSION_READ_ONLY, ex.RV);
+        }
+        finally
+        {
+            this.RestoreToken(slot);
+        }
     }
 
     [TestMethod]
@@ -62,11 +68,36 @@ public class T36_InitToken
         List<ISlot> slots = library.GetSlotList(SlotsType.WithTokenPresent);
         ISlot slot = slots.SelectTestSlot();
 
-        slot.InitToken(AssemblyTestConstants.SoPin, "TestLabel1");
+        try
+        {
+            slot.InitToken(AssemblyTestConstants.SoPin, "TestLabel1");
 
+            using ISession session = slot.OpenSession(SessionType.ReadWrite);
+
+            Pkcs11Exception ex = Assert.Throws<Pkcs11Exception>(() => session.InitPin(AssemblyTestConstants.UserPin));
+            Assert.AreEqual(CKR.CKR_USER_NOT_LOGGED_IN, ex.RV);
+
+        }
+        finally
+        {
+            this.RestoreToken(slot);
+        }
+    }
+
+    private void RestoreToken(ISlot slot)
+    {
         using ISession session = slot.OpenSession(SessionType.ReadWrite);
 
-        Pkcs11Exception ex = Assert.Throws<Pkcs11Exception>(() => session.InitPin(AssemblyTestConstants.UserPin));
-        Assert.AreEqual(CKR.CKR_USER_NOT_LOGGED_IN, ex.RV);
+        try
+        {
+            session.Logout();
+        }
+        catch (Pkcs11Exception ex) when (ex.RV == CKR.CKR_USER_NOT_LOGGED_IN)
+        {
+
+        }
+
+        session.Login(CKU.CKU_SO, AssemblyTestConstants.SoPin);
+        session.InitPin(AssemblyTestConstants.UserPin);
     }
 }
