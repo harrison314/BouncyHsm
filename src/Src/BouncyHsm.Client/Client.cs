@@ -5982,6 +5982,9 @@ namespace BouncyHsm.Client
         [System.Text.Json.Serialization.JsonPropertyName("IsSoPinLocked")]
         public bool IsSoPinLocked { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("UserPinCleared")]
+        public bool UserPinCleared { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("SpeedMode")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SpeedMode>))]
         public SpeedMode SpeedMode { get; set; } = default!;
