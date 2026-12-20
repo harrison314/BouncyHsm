@@ -31,6 +31,49 @@ public class T36_InitPin
     }
 
     [TestMethod]
+    public void InitToken_ClearsUserPin_AndInitPinRestoresIt()
+    {
+        Pkcs11InteropFactories factories = new Pkcs11InteropFactories();
+        using IPkcs11Library library = factories.Pkcs11LibraryFactory.LoadPkcs11Library(factories,
+            AssemblyTestConstants.P11LibPath,
+            AppType.SingleThreaded);
+
+        List<ISlot> slots = library.GetSlotList(SlotsType.WithTokenPresent);
+        ISlot slot = slots.SelectTestSlot();
+
+        try
+        {
+            slot.InitToken(AssemblyTestConstants.SoPin, "TestLabel1");
+
+            ITokenInfo tokenInfo = slot.GetTokenInfo();
+            Assert.IsFalse(tokenInfo.TokenFlags.UserPinInitialized);
+            Assert.IsTrue(tokenInfo.TokenFlags.TokenInitialized);
+
+            using (ISession session = slot.OpenSession(SessionType.ReadWrite))
+            {
+                Pkcs11Exception ex = Assert.Throws<Pkcs11Exception>(
+                    () => session.Login(CKU.CKU_USER, AssemblyTestConstants.UserPin));
+                Assert.AreEqual(CKR.CKR_USER_PIN_NOT_INITIALIZED, ex.RV);
+
+                session.Login(CKU.CKU_SO, AssemblyTestConstants.SoPin);
+                session.InitPin(AssemblyTestConstants.UserPin);
+
+                tokenInfo = slot.GetTokenInfo();
+                Assert.IsTrue(tokenInfo.TokenFlags.UserPinInitialized);
+                Assert.IsTrue(tokenInfo.TokenFlags.TokenInitialized);
+
+                session.Logout();
+                session.Login(CKU.CKU_USER, AssemblyTestConstants.UserPin);
+                session.Logout();
+            }
+        }
+        finally
+        {
+            this.RestoreToken(slot);
+        }
+    }
+
+    [TestMethod]
     public void InitPIN_ReadonlySession_Failed()
     {
         Pkcs11InteropFactories factories = new Pkcs11InteropFactories();
