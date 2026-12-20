@@ -326,6 +326,7 @@ internal class MemoryPersistentRepository : IPersistentRepository, IDisposable
             if (userType == CKU.CKU_USER)
             {
                 ((InMemoryTokenInfo)slot.Token).UserPin = newPin;
+                ((InMemoryTokenInfo)slot.Token).UserPinCleared = false;
                 return new ValueTask();
             }
 

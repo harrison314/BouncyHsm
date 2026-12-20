@@ -17,6 +17,7 @@ internal class ResetTokenCommand : IPersistentRepositorySlotCommand
         slotEntity.Token.Label = this.newLabel.Trim();
         slotEntity.Token.MonotonicCounter = 0;
         slotEntity.Token.MonotonicCounterHasReset = true;
+        slotEntity.Token.UserPinCleared = true;
 
         return true;
     }
