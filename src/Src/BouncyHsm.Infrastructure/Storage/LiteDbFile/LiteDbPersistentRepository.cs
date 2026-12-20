@@ -71,6 +71,7 @@ internal class LiteDbPersistentRepository : IPersistentRepository, IDisposable
 
         slotModel.Token.MonotonicCounter = 0L;
         slotModel.Token.MonotonicCounterHasReset = false;
+        slotModel.Token.UserPinCleared = false;
 
         int insertedId = slotSequence.Insert(new SlotSequence());
         this.logger.LogDebug("Created new slot ID {insertedId} from the slot sequence.", insertedId);
