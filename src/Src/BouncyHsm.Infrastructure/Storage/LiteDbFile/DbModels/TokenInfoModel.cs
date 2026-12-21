@@ -52,6 +52,12 @@ public class TokenInfoModel
         set;
     }
 
+    public bool UserPinCleared
+    {
+        get;
+        set;
+    }
+
     public SpeedMode SpeedMode
     {
         get;

@@ -55,9 +55,16 @@ public partial class InitTokenHandler : IRpcRequestHandler<InitTokenRequest, Ini
         await this.DestroyAllObjects(request.SlotId, cancellationToken);
         this.logger.LogInformation("All objects destroyed in slot {SlotId} for InitToken request.", request.SlotId);
 
+        await this.hwServices.Persistence.SetPin(slot,
+           CKU.CKU_USER,
+           Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)),
+           null,
+           cancellationToken);
+
         await this.hwServices.Persistence.ExecuteSlotCommand(request.SlotId,
             new ResetTokenCommand(request.Label),
              cancellationToken);
+
         this.logger.LogInformation("Token label changed to {Label} in slot {SlotId} for InitToken request.", request.Label, request.SlotId);
 
         return new InitTokenEnvelope()

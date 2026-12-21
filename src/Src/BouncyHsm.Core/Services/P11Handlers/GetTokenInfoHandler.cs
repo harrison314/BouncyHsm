@@ -86,7 +86,13 @@ public partial class GetTokenInfoHandler : IRpcRequestHandler<GetTokenInfoReques
 
     private uint BuildFlags(Contracts.Entities.TokenInfo token)
     {
-        uint flags = CKF.CKF_CLOCK_ON_TOKEN | CKF.CKF_LOGIN_REQUIRED | CKF.CKF_USER_PIN_INITIALIZED | CKF.CKF_TOKEN_INITIALIZED;
+        uint flags = CKF.CKF_CLOCK_ON_TOKEN | CKF.CKF_LOGIN_REQUIRED | CKF.CKF_TOKEN_INITIALIZED;
+
+        if (!token.UserPinCleared)
+        {
+            flags |= CKF.CKF_USER_PIN_INITIALIZED;
+        }
+
         if (token.SimulateHwRng)
         {
             flags |= CKF.CKF_RNG;

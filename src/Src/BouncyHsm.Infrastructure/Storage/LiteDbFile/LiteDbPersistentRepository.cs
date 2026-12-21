@@ -71,6 +71,7 @@ internal class LiteDbPersistentRepository : IPersistentRepository, IDisposable
 
         slotModel.Token.MonotonicCounter = 0L;
         slotModel.Token.MonotonicCounterHasReset = false;
+        slotModel.Token.UserPinCleared = false;
 
         int insertedId = slotSequence.Insert(new SlotSequence());
         this.logger.LogDebug("Created new slot ID {insertedId} from the slot sequence.", insertedId);
@@ -298,9 +299,11 @@ internal class LiteDbPersistentRepository : IPersistentRepository, IDisposable
         Pbkdf2PasswordModel hashModel = this.HashPassword(newPin);
 
         ILiteCollection<PasswordsModel> passwordCollection = this.database.GetCollection<PasswordsModel>();
+        ILiteCollection<SlotModel> slotCollection = this.database.GetCollection<SlotModel>();
 
         PasswordsModel model = passwordCollection.FindById(slot.Id);
-        if (model == null)
+        SlotModel slotModel = slotCollection.FindById(slot.Id);
+        if (model == null || slotModel == null)
         {
             throw new BouncyHsmNotFoundException($"Slot with slotId {slot.SlotId} not found.");
         }
@@ -309,6 +312,7 @@ internal class LiteDbPersistentRepository : IPersistentRepository, IDisposable
         {
             case CKU.CKU_USER:
                 model.UserPin = hashModel;
+                slotModel.Token.UserPinCleared = false;
                 break;
 
             case CKU.CKU_SO:
@@ -326,6 +330,10 @@ internal class LiteDbPersistentRepository : IPersistentRepository, IDisposable
         this.database.ExecuteInTransaction(db =>
         {
             passwordCollection.Update(model);
+            if (userType == CKU.CKU_USER)
+            {
+                slotCollection.Update(slotModel);
+            }
         });
 
         this.logger.LogInformation("PIN {userType} changed for slot Id {slotId}.", userType, slot.Id);
