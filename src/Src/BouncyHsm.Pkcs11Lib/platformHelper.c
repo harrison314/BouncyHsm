@@ -4,10 +4,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <time.h>
+#include <assert.h>
 
 #if defined(__linux__) || (defined(__APPLE__) && defined(__MACH__))
 #include <sys/types.h>
 #include <unistd.h>
+#include <errno.h> 
 
 #define _GCC_EINVAL 22
 #define _GCC_ERANGE 34
@@ -404,4 +407,33 @@ int vasprintf(char** strp, const char* fmt, va_list ap)
     *strp = str;
     return written;
 }
+#endif
+
+#if defined(__linux__) || (defined(__APPLE__) && defined(__MACH__))
+
+void PlatformSleep(int milliseconds)
+{
+    assert(milliseconds >= 0);
+
+#if _POSIX_C_SOURCE >= 199309L
+    struct timespec ts;
+    ts.tv_sec = milliseconds / 1000;
+    ts.tv_nsec = (long)(milliseconds % 1000) * 1000000L;
+    while (nanosleep(&ts, &ts) == -1 && errno == EINTR)
+    {
+    }
+#else
+    usleep(milliseconds * 1000);
+#endif
+}
+
+#else
+
+void PlatformSleep(int milliseconds)
+{
+    assert(milliseconds >= 0);
+
+    Sleep((DWORD)milliseconds);
+}
+
 #endif

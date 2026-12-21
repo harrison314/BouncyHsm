@@ -37,6 +37,7 @@ int vasprintf(char** strp, const char* fmt, va_list ap);
 
 bool GetCurrentComputerName(char* buffer, size_t maxSize);
 const char* GetPlatformName();
+void PlatformSleep(int milliseconds);
 bool getProgramArgs(const char*** args, int* argc);
 bool freeProgramArgs(const char*** args, int* argc);
 

@@ -494,10 +494,10 @@ CK_DEFINE_FUNCTION(CK_RV, C_GetInfo)(CK_INFO_PTR pInfo)
 
         memset(pInfo->manufacturerID, ' ', sizeof(pInfo->manufacturerID));
         memcpy(pInfo->manufacturerID,
-            envelope.ManufacturerID, 
+            envelope.ManufacturerID,
             Minimum_size_t(strlen(envelope.ManufacturerID), sizeof(pInfo->manufacturerID)));
     }
-    
+
     GetInfoEnvelope_Release(&envelope);
 
     return (CK_RV)envelope.Rv;
@@ -3464,35 +3464,44 @@ CK_DEFINE_FUNCTION(CK_RV, C_WaitForSlotEvent)(CK_FLAGS flags, CK_SLOT_ID_PTR pSl
     WaitForSlotEventRequest request;
     WaitForSlotEventEnvelope envelope;
 
-    nmrpc_global_context_t ctx;
-    SockContext_t tcp;
-
-    if (P11SocketInit(&tcp) != NMRPC_OK)
+    for (;;)
     {
-        return CKR_DEVICE_ERROR;
+        nmrpc_global_context_t ctx;
+        SockContext_t tcp;
+
+        if (P11SocketInit(&tcp) != NMRPC_OK)
+        {
+            return CKR_DEVICE_ERROR;
+        }
+
+        nmrpc_global_context_tcp_init(&ctx, &tcp);
+        InitCallContext(&ctx, &request.AppId);
+
+        request.Flags = (uint32_t)flags;
+        request.IsReservedPtrSet = pReserved != NULL;
+
+        int rv = nmrpc_call_WaitForSlotEvent(&ctx, &request, &envelope);
+        if (rv != NMRPC_OK)
+        {
+            LOG_FAILED_CALL_RPC();
+            return CKR_DEVICE_ERROR;
+        }
+
+        if ((CK_RV)envelope.Rv == CKR_OK)
+        {
+            *pSlot = (CK_SLOT_ID)envelope.Data->SlotId;
+        }
+
+        WaitForSlotEventEnvelope_Release(&envelope);
+
+        if ((CK_RV)envelope.Rv == CKR_NO_EVENT && flags == 0)
+        {
+            PlatformSleep(1061);
+            continue;
+        }
+
+        return (CK_RV)envelope.Rv;
     }
-
-    nmrpc_global_context_tcp_init(&ctx, &tcp);
-    InitCallContext(&ctx, &request.AppId);
-
-    request.Flags = (uint32_t)flags;
-    request.IsReservedPtrSet = pReserved != NULL;
-
-    int rv = nmrpc_call_WaitForSlotEvent(&ctx, &request, &envelope);
-    if (rv != NMRPC_OK)
-    {
-        LOG_FAILED_CALL_RPC();
-        return CKR_DEVICE_ERROR;
-    }
-
-    if ((CK_RV)envelope.Rv == CKR_OK)
-    {
-        *pSlot = (CK_SLOT_ID)envelope.Data->SlotId;
-    }
-
-    WaitForSlotEventEnvelope_Release(&envelope);
-
-    return (CK_RV)envelope.Rv;
 }
 
 CK_DEFINE_FUNCTION(CK_RV, C_GetInterfaceList)(CK_INTERFACE_PTR pInterfacesList, CK_ULONG_PTR pulCount)
