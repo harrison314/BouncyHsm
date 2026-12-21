@@ -33,10 +33,10 @@ dotnet BouncyHsm.Cli.dll slot create -d "TestDevice1" -l "TestToken1" -u 123456 
 4. Run tests using:
 ```
   dotnet clean
-  dotnet test
+  dotnet test --logger "console;verbosity=normal"
 ```
 
 Or run without issue tests:
 ```
-dotnet test --filter "TestCategory!=IssueTest"
+dotnet test --filter "TestCategory!=IssueTest" --logger "console;verbosity=normal"
 ```
