@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <assert.h>
 
 #include "bouncy-pkcs11.h"
 #include "rpc/rpc.h"
@@ -332,6 +333,9 @@ void AttrValueFromNative_Destroy(AttrValueFromNative* ptr, CK_ULONG ulCount)
 
 static int CreateMacGeneralParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -358,6 +362,9 @@ static int CreateMacGeneralParams(MechanismValue* value, CK_MECHANISM_PTR pMecha
 
 static int CreateRsaPkcsPssParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -385,6 +392,9 @@ static int CreateRsaPkcsPssParams(MechanismValue* value, CK_MECHANISM_PTR pMecha
 
 static int CreateKeyDerivationStringData(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -410,6 +420,9 @@ static int CreateKeyDerivationStringData(MechanismValue* value, CK_MECHANISM_PTR
 
 static int CreateAesCbcEncryptDataparams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -437,6 +450,9 @@ static int CreateAesCbcEncryptDataparams(MechanismValue* value, CK_MECHANISM_PTR
 
 static int CreateCamelliaCbcEncryptDataparams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -464,6 +480,9 @@ static int CreateCamelliaCbcEncryptDataparams(MechanismValue* value, CK_MECHANIS
 
 static int CreateConcatenateBaseAndKey(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -489,6 +508,9 @@ static int CreateConcatenateBaseAndKey(MechanismValue* value, CK_MECHANISM_PTR p
 
 static int CreateExtractKeyFromKey(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -513,6 +535,9 @@ static int CreateExtractKeyFromKey(MechanismValue* value, CK_MECHANISM_PTR pMech
 
 static int CreateEcdh1DeriveParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -559,6 +584,9 @@ static int CreateEcdh1DeriveParams(MechanismValue* value, CK_MECHANISM_PTR pMech
 
 static int CreateRawParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -583,6 +611,9 @@ static int CreateRawParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 
 static int CreateAesCtrParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -610,6 +641,9 @@ static int CreateAesCtrParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism
 
 static int CreateGcmParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -657,6 +691,9 @@ static int CreateGcmParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 
 static int CreateCcmParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -704,6 +741,9 @@ static int CreateCcmParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 
 static int CreateRsaPkcsOaepParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -742,6 +782,9 @@ static int CreateRsaPkcsOaepParams(MechanismValue* value, CK_MECHANISM_PTR pMech
 
 static int CreateChacha20Params(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -802,6 +845,9 @@ static int CreateChacha20Params(MechanismValue* value, CK_MECHANISM_PTR pMechani
 
 static int CreateSalsa20Params(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -847,6 +893,9 @@ static int CreateSalsa20Params(MechanismValue* value, CK_MECHANISM_PTR pMechanis
 
 static int CreateSalsa20Poly1305Params(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -888,6 +937,9 @@ static int CreateSalsa20Poly1305Params(MechanismValue* value, CK_MECHANISM_PTR p
 
 static int CreateEddsaParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -921,6 +973,9 @@ static int CreateEddsaParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 
 static int CreateSignAdditionalContextParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -955,6 +1010,9 @@ static int CreateSignAdditionalContextParams(MechanismValue* value, CK_MECHANISM
 
 static int CreateHashSignAdditionalContextParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -991,6 +1049,9 @@ static int CreateHashSignAdditionalContextParams(MechanismValue* value, CK_MECHA
 
 static int CreateHkdfParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -1037,6 +1098,9 @@ static int CreateHkdfParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 
 static int FillPrfDataParams(CK_PRF_DATA_PARAM_PTR pDataParams, CK_ULONG ulDataParamsCount, Ckp_CkSp800_108PrfDataParams** paramArrayPtrOutPtr)
 {
+    assert(pDataParams != NULL);
+    assert(paramArrayPtrOutPtr != NULL);
+
     *paramArrayPtrOutPtr = NULL;
     Ckp_CkSp800_108PrfDataParams* paramArrayPtr = NULL;
     paramArrayPtr = (Ckp_CkSp800_108PrfDataParams*)malloc(ulDataParamsCount * sizeof(Ckp_CkSp800_108PrfDataParams));
@@ -1172,6 +1236,9 @@ static int FillPrfDataParams(CK_PRF_DATA_PARAM_PTR pDataParams, CK_ULONG ulDataP
 
 static int CreateCkSp800_108KdfParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -1226,6 +1293,9 @@ static int CreateCkSp800_108KdfParams(MechanismValue* value, CK_MECHANISM_PTR pM
 
 static int CreateCkSp800_108FeedbackKdfParams(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -1288,6 +1358,9 @@ static int CreateCkSp800_108FeedbackKdfParams(MechanismValue* value, CK_MECHANIS
 
 static int CreateCkp_CkPkcs5Pbkd2Params2(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     int result = NMRPC_FATAL_ERROR;
@@ -1344,6 +1417,9 @@ static int CreateCkp_CkPkcs5Pbkd2Params2(MechanismValue* value, CK_MECHANISM_PTR
 
 int MechanismValue_Create(MechanismValue* value, CK_MECHANISM_PTR pMechanism)
 {
+    assert(value != NULL);
+    assert(pMechanism != NULL);
+
     LOG_TRACE_ENTERING_TO_FUNCTION();
 
     value->MechanismType = (uint32_t)pMechanism->mechanism;
@@ -1549,6 +1625,9 @@ void MechanismValue_Destroy(MechanismValue* value)
 
 CK_RV SetAttributesToTemplate(GetAttributeOutValue* values, CK_ATTRIBUTE_PTR pTemplate, CK_ULONG ulCount, int recursionLevel)
 {
+    assert(values != NULL);
+    assert(pTemplate != NULL);
+
     log_message(LOG_LEVEL_INFO, "Entering to function %s with recursionLevel %i", __FUNCTION__, recursionLevel);
 
     if (recursionLevel > BOUNCY_HSM_LIB_MAX_NESTED_CKARRAYS)

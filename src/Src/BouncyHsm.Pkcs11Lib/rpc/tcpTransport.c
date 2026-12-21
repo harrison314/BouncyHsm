@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <assert.h>
 
 #ifdef _WIN32
 #define _WINSOCK_DEPRECATED_NO_WARNINGS
@@ -33,13 +34,15 @@ static volatile LONG isGlobalInit = 0;
 
 int translateHostName(const char* hostName, int port, SockContext_t* ctx)
 {
+    assert(hostName != NULL);
+
     struct addrinfo hints;
     int result;
     char portStr[6];
     sprintf_s(portStr, sizeof(portStr), "%d", port);
 
     ZeroMemory(&hints, sizeof(hints));
-    
+
     hints.ai_family = AF_UNSPEC; // IPv4 or IPv6
     hints.ai_socktype = SOCK_STREAM; // TCP socket
     hints.ai_protocol = IPPROTO_TCP;
@@ -98,6 +101,9 @@ int translateHostName(const char* hostName, int port, SockContext_t* ctx)
 
 bool toUtf8Msg(wchar_t* inBuffer, char* outBuffer, size_t outBufferLen)
 {
+    assert(inBuffer != NULL);
+    assert(outBuffer != NULL);
+
     size_t inBuffer_length = wcslen(inBuffer);
     int length = WideCharToMultiByte(CP_UTF8, 0, inBuffer, (int)inBuffer_length, 0, 0, NULL, NULL);
     if (length == ERROR_NO_UNICODE_TRANSLATION)
@@ -118,6 +124,8 @@ bool toUtf8Msg(wchar_t* inBuffer, char* outBuffer, size_t outBufferLen)
 
 int getWsaLastErrorMessage(char* buffer, size_t bufferLen)
 {
+    assert(buffer != NULL);
+
     int wsaErr = WSAGetLastError();
     log_message(LOG_LEVEL_INFO, "Socket error - WSA last error: %d", wsaErr);
 
@@ -154,6 +162,9 @@ int getWsaLastErrorMessage(char* buffer, size_t bufferLen)
 
 int SockContext_init(SockContext_t* ctx, const char* host, int port)
 {
+    assert(ctx != NULL);
+    assert(host != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Init socket context with host: %s port: %d", host, port);
 
     if (InterlockedCompareExchange(&isGlobalInit, 0, 0) == 0)
@@ -184,6 +195,9 @@ int SockContext_init(SockContext_t* ctx, const char* host, int port)
 
 int sock_writerequest(void* user_ctx, void* request_data, size_t request_data_size)
 {
+    assert(user_ctx != NULL);
+    assert(request_data != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Entering to %s : request_data: %p request_data_size: %i",
         __FUNCTION__,
         request_data,
@@ -249,6 +263,8 @@ int sock_writerequest(void* user_ctx, void* request_data, size_t request_data_si
 
 int sock_flush(void* user_ctx)
 {
+    assert(user_ctx != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Entering to %s", __FUNCTION__);
 
     SockContext_t* ctx = (SockContext_t*)user_ctx;
@@ -258,7 +274,7 @@ int sock_flush(void* user_ctx)
     {
         char errorMsgBuffer[WSA_ERROR_MESSAGE_BUFFER_LEN];
         getWsaLastErrorMessage(errorMsgBuffer, sizeof(errorMsgBuffer));
-        log_message(LOG_LEVEL_ERROR, "setsockopt(TCP_NODELAY) failed: %s",  errorMsgBuffer);
+        log_message(LOG_LEVEL_ERROR, "setsockopt(TCP_NODELAY) failed: %s", errorMsgBuffer);
 
         return NMRPC_FATAL_ERROR;
     }
@@ -268,6 +284,9 @@ int sock_flush(void* user_ctx)
 
 size_t sock_readresponse(void* user_ctx, void* response_data, size_t response_data_size)
 {
+    assert(user_ctx != NULL);
+    assert(response_data != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Entering to %s response_data: %p response_data_size: %i",
         __FUNCTION__,
         response_data,
@@ -292,6 +311,8 @@ size_t sock_readresponse(void* user_ctx, void* response_data, size_t response_da
 
 int readclose(void* user_ctx)
 {
+    assert(user_ctx != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Entering to %s", __FUNCTION__);
 
     USE_VARIABLE(user_ctx);
@@ -329,6 +350,9 @@ int readclose(void* user_ctx)
 
 int translateHostName(const char* hostName, int port, SockContext_t* ctx)
 {
+    assert(hostName != NULL);
+    assert(ctx != NULL);
+
     struct addrinfo hints;
     int result;
     char portStr[6];
@@ -393,6 +417,9 @@ int translateHostName(const char* hostName, int port, SockContext_t* ctx)
 
 int SockContext_init(SockContext_t* ctx, const char* host, int port)
 {
+    assert(ctx != NULL);
+    assert(host != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Init socket context with host: %s port: %d", host, port);
 
     ctx->isInitialized = 0;
@@ -409,6 +436,9 @@ int SockContext_init(SockContext_t* ctx, const char* host, int port)
 
 int sock_writerequest(void* user_ctx, void* request_data, size_t request_data_size)
 {
+    assert(user_ctx != NULL);
+    assert(request_data != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Entering to %s : request_data: %p request_data_size: %i",
         __FUNCTION__,
         request_data,
@@ -458,6 +488,8 @@ int sock_writerequest(void* user_ctx, void* request_data, size_t request_data_si
 
 int sock_flush(void* user_ctx)
 {
+    assert(user_ctx != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Entering to %s", __FUNCTION__);
 
     SockContext_t* ctx = (SockContext_t*)user_ctx;
@@ -474,6 +506,9 @@ int sock_flush(void* user_ctx)
 
 size_t sock_readresponse(void* user_ctx, void* response_data, size_t response_data_size)
 {
+    assert(user_ctx != NULL);
+    assert(response_data != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Entering to %s response_data: %p response_data_size: %i",
         __FUNCTION__,
         response_data,
@@ -495,6 +530,8 @@ size_t sock_readresponse(void* user_ctx, void* response_data, size_t response_da
 
 int readclose(void* user_ctx)
 {
+    assert(user_ctx != NULL);
+
     log_message(LOG_LEVEL_TRACE, "Entering to %s", __FUNCTION__);
 
     SockContext_t* ctx = (SockContext_t*)user_ctx;

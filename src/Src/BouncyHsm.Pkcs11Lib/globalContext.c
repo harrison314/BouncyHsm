@@ -6,6 +6,7 @@
 #include "globalContext.h"
 #include "platformHelper.h"
 #include "logger.h"
+#include <assert.h>
 
 #ifndef _WIN32
 #define FMT_HEADER_ONLY
@@ -22,6 +23,8 @@
 
 static void myRandAddSeed(unsigned long* generator, unsigned long additionalSeed)
 {
+    assert(generator != NULL);
+
     unsigned long next = *generator;
     next = next ^ additionalSeed;
     next = next * 1103515245 + 12345;
@@ -31,6 +34,8 @@ static void myRandAddSeed(unsigned long* generator, unsigned long additionalSeed
 
 static unsigned int myRandNext(unsigned long* generator)
 {
+    assert(generator != NULL);
+
     unsigned long next = *generator;
     next = next * 1103515245 + 12345;
     *generator = next;
@@ -40,6 +45,9 @@ static unsigned int myRandNext(unsigned long* generator)
 
 static void myRandChars(unsigned long* generator, char* buffer, size_t len)
 {
+    assert(generator != NULL);
+    assert(buffer != NULL);
+
     size_t i;
     const char chars[] = "qwertzuiopasdfghjklyxcvbnm0123456789_";
 
@@ -67,6 +75,8 @@ static void trimEnd(char* str)
 #ifdef _WIN32
 static char* toUtf8(const wchar_t* src, int* out_len)
 {
+    assert(src != NULL);
+
     size_t src_length = wcslen(src);
     int length = WideCharToMultiByte(CP_UTF8, 0, src, (int)src_length, 0, 0, NULL, NULL);
     if (length == 0)
@@ -93,6 +103,8 @@ static char* toUtf8(const wchar_t* src, int* out_len)
 
 static bool GetCurrentProgramName(char* buffer, size_t maxSize)
 {
+    assert(buffer != NULL);
+
     wchar_t szFileName[MAX_PATH];
     int len;
 
@@ -130,6 +142,8 @@ static bool GetCurrentProgramName(char* buffer, size_t maxSize)
 #else
 static bool GetCurrentProgramName(char* buffer, size_t maxSize)
 {
+    assert(buffer != NULL);
+
     FILE* procFile = fopen("/proc/self/comm", "r");
     if (procFile == NULL)
     {
@@ -161,6 +175,8 @@ static bool GetCurrentProgramName(char* buffer, size_t maxSize)
 
 static bool envVariableDup(const char* name, char** variableValuePtr)
 {
+    assert(name != NULL);
+
     if (variableValuePtr == NULL)
     {
         return false;
@@ -295,6 +311,10 @@ static bool parseConnectionString(const char* connectionString, const char* name
 
 static bool parseConnectionStringOrDefault(const char* connectionString, const char* name, char* outValue, size_t outValueSize, const char* defaultValue)
 {
+    assert(connectionString != NULL);
+    assert(name != NULL);
+    assert(outValue != NULL);
+
     int size = (int)outValueSize;
 
     if (!parseConnectionString(connectionString, name, outValue, &size))
@@ -315,6 +335,8 @@ static bool parseConnectionStringOrDefault(const char* connectionString, const c
 
 static void configureLogging(const char* configurationString)
 {
+    assert(configurationString != NULL);
+
     char targetBuffer[64];
     char levelBuffer[64];
 

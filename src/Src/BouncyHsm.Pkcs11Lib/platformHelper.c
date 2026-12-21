@@ -78,6 +78,8 @@ int memcpy_s(void* restrictDest, size_t destsz, const void* restrictSrc, size_t 
 
 int sprintf_s(char* buffer, size_t sizeOfBuffer, const char* format, ...)
 {
+    assert(format != NULL);
+
     va_list ap;
     va_start(ap, format);
     int result = vsnprintf(buffer, sizeOfBuffer, format, ap);
@@ -90,6 +92,8 @@ int sprintf_s(char* buffer, size_t sizeOfBuffer, const char* format, ...)
 
 bool GetCurrentComputerName(char* buffer, size_t maxSize)
 {
+    assert(buffer != NULL);
+
     int result = gethostname(buffer, maxSize);
     buffer[maxSize - 1] = 0;
     return result == 0;
@@ -103,6 +107,8 @@ bool GetCurrentComputerName(char* buffer, size_t maxSize)
 
 bool GetCurrentComputerName(char* buffer, size_t maxSize)
 {
+    assert(buffer != NULL);
+
     DWORD size = (DWORD)maxSize;
     return (bool)GetComputerNameA(buffer, &size);
 }
@@ -135,6 +141,8 @@ const char* GetPlatformName()
 
 static char* LPWSTRtoUtf8(const LPWSTR src, int* out_len)
 {
+    assert(src != NULL);
+
     size_t src_length = wcslen(src);
     int length = WideCharToMultiByte(CP_UTF8, 0, src, (int)src_length, 0, 0, NULL, NULL);
     if (length == 0)
