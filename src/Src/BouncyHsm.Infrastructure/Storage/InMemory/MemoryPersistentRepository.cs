@@ -52,6 +52,7 @@ internal class MemoryPersistentRepository : IPersistentRepository, IDisposable
                     MonotonicCounter = 0,
                     MonotonicCounterHasReset = false,
                     SimulateProtectedAuthPath = false,
+                    UserPinCleared = false,
 
                     UserPin = "123456",
                     SoPin = "12345678",
@@ -92,6 +93,7 @@ internal class MemoryPersistentRepository : IPersistentRepository, IDisposable
                     MonotonicCounter = 0,
                     MonotonicCounterHasReset = false,
                     SimulateProtectedAuthPath = slot.Token.SimulateProtectedAuthPath,
+                    UserPinCleared = false,
                     SpeedMode = slot.Token.SpeedMode,
 
                     UserPin = pins.UserPin,
@@ -326,6 +328,7 @@ internal class MemoryPersistentRepository : IPersistentRepository, IDisposable
             if (userType == CKU.CKU_USER)
             {
                 ((InMemoryTokenInfo)slot.Token).UserPin = newPin;
+                ((InMemoryTokenInfo)slot.Token).UserPinCleared = false;
                 return new ValueTask();
             }
 

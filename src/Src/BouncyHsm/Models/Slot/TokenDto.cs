@@ -65,6 +65,12 @@ public class TokenDto
         set;
     }
 
+    public bool UserPinCleared
+    {
+        get;
+        set;
+    }
+
     public SpeedMode SpeedMode
     {
         get;

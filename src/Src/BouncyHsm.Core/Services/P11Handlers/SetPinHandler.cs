@@ -3,6 +3,7 @@ using BouncyHsm.Core.Services.Contracts;
 using BouncyHsm.Core.Services.Contracts.Entities;
 using BouncyHsm.Core.Services.Contracts.P11;
 using BouncyHsm.Core.Services.P11Handlers.Common;
+using BouncyHsm.Core.Services.Utils;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -48,6 +49,8 @@ public partial class SetPinHandler : IRpcRequestHandler<SetPinRequest, SetPinEnv
                 Rv = (uint)CKR.CKR_SESSION_READ_ONLY
             };
         }
+
+        using IDisposable? writeLock = await TokenReadWriteLocks.AcquireWrite(p11Session.SlotId, cancellationToken);
 
         CKU userType = CKU.CKU_USER;
         if (memorySession.IsLogged(p11Session, CKU.CKU_SO))

@@ -24,6 +24,10 @@ public class T35_InitToken
         ISlot slot = slots.SelectTestSlot();
 
         slot.InitToken(AssemblyTestConstants.SoPin, "TestLabel1");
+
+        using ISession session = slot.OpenSession(SessionType.ReadWrite);
+        session.Login(CKU.CKU_SO, AssemblyTestConstants.SoPin);
+        session.InitPin(AssemblyTestConstants.UserPin);
     }
 
     [TestMethod]
