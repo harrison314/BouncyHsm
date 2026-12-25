@@ -119,7 +119,7 @@ internal abstract class DeriveKeyGeneratorBase : IDeriveKeyGenerator
 
         if (baseKey.CkaNewerExtractable)
         {
-            generalSecretKeyObject.CkaNewerExtractable = generalSecretKeyObject.CkaExtractable;
+            generalSecretKeyObject.CkaNewerExtractable = !generalSecretKeyObject.CkaExtractable;
         }
         else
         {

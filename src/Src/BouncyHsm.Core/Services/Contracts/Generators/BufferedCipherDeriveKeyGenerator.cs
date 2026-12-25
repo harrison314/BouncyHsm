@@ -91,7 +91,7 @@ internal abstract class BufferedCipherDeriveKeyGenerator<TKeyObject> : IDeriveKe
 
         if (sBaseKey.CkaNewerExtractable)
         {
-            generalSecretKeyObject.CkaNewerExtractable = generalSecretKeyObject.CkaExtractable;
+            generalSecretKeyObject.CkaNewerExtractable = !generalSecretKeyObject.CkaExtractable;
         }
         else
         {
