@@ -87,7 +87,7 @@ internal abstract class Sp800_108DeriveKeyGenerator : IDeriveKeyGenerator
 
         if (sBaseKey.CkaNewerExtractable)
         {
-            generalSecretKeyObject.CkaNewerExtractable = generalSecretKeyObject.CkaExtractable;
+            generalSecretKeyObject.CkaNewerExtractable = !generalSecretKeyObject.CkaExtractable;
         }
         else
         {
