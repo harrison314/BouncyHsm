@@ -1,5 +1,5 @@
-﻿using MessagePack;
-using MessagePack.Resolvers;
+﻿using BouncyHsm.Core.Services.Contracts.Entities;
+using MessagePack;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,12 +9,13 @@ using System.Threading.Tasks;
 
 namespace BouncyHsm.Core;
 
-[GeneratedMessagePackResolver]
 internal partial class MessagepackBouncyHsmResolver
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static MessagePackSerializerOptions? GetOptions()
+    internal static MessagePackSerializerOptions GetOptions()
     {
-        return new MessagePackSerializerOptions(CompositeResolver.Create(BuiltinResolver.Instance, MessagepackBouncyHsmResolver.Instance));
+        MessagePackFormatterFactory factory = MessagePackFormatterFactory.Combine(new StorageObjectMementoMessagePackFormatterFactory(), MessagePackFormatterFactory.DefaultAot);
+        return new MessagePackSerializerOptions(new MessagePackFormatterResolver(factory));
+
     }
 }

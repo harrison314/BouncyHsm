@@ -5,7 +5,6 @@ using System.Buffers;
 namespace BouncyHsm.Core.Services.Contracts.Entities;
 
 
-[MessagePackFormatter(typeof(StorageObjectMementoMessagePackFormatter))]
 public class StorageObjectMemento : Entity
 {
     public Dictionary<CKA, IAttributeValue> Values

@@ -30,7 +30,7 @@ public static partial class RequestProcessor
         //            Convert.ToHexString(requestBody.ToArray()));
         //#endif
 
-        HeaderStructure header = MessagePackSerializer.Deserialize<HeaderStructure>(requestHeader, MessagepackBouncyHsmResolver.GetOptions());
+        HeaderStructure header = MessagePackSerializer.Deserialize<HeaderStructure>(requestHeader.Span, MessagepackBouncyHsmResolver.GetOptions());
 
         using IDisposable? logScope = logger.BeginScope(CreateContextScope(header));
 
@@ -65,7 +65,7 @@ public static partial class RequestProcessor
 
     private static async Task<IMemoryOwner<byte>> ProcessRequestBody<TRequest, TResponse>(IServiceProvider scopeProvider, string operation, ReadOnlyMemory<byte> requestBody, Func<uint, TResponse> nonOkResponseFactory, ILogger logger, CancellationToken cancellationToken)
     {
-        TRequest request = MessagePackSerializer.Deserialize<TRequest>(requestBody, MessagepackBouncyHsmResolver.GetOptions());
+        TRequest request = MessagePackSerializer.Deserialize<TRequest>(requestBody.Span, MessagepackBouncyHsmResolver.GetOptions());
 
         IEnumerable<IRpcPipeline<TRequest, TResponse>>? pipeline = (IEnumerable<IRpcPipeline<TRequest, TResponse>>?)scopeProvider.GetService(typeof(IEnumerable<IRpcPipeline<TRequest, TResponse>>));
         IRpcRequestHandler<TRequest, TResponse> handler = (IRpcRequestHandler<TRequest, TResponse>)(scopeProvider.GetService(typeof(IRpcRequestHandler<TRequest, TResponse>))
