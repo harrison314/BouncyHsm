@@ -7,10 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BouncyHsm.Infrastructure.Tests.Storage.LiteDbFile;
 
-/// <summary>
-/// The database file attached to issue #100, written by Bouncy Hsm 1.6.0.
-/// Each check runs on the file as it was opened, and again after Migrate.
-/// </summary>
 [TestClass]
 public class Database160CompatibilityTests
 {
@@ -19,7 +15,6 @@ public class Database160CompatibilityTests
     private const string UserPin = "123456";
     private const string SoPin = "12345678";
 
-    // Every object in the file: id, class, label, CKA_ID in hex, key type and CKA_PRIVATE.
     private static readonly string[] AllObjects = new string[]
     {
         "177ff1e5-469c-484e-a1e4-9c25adb42459 CKO_PRIVATE_KEY TestEd 546573744564 CKK_EC_EDWARDS private",
@@ -38,7 +33,7 @@ public class Database160CompatibilityTests
     private static readonly Guid RsaPrivateKeyId = Guid.Parse("86c01bb5-91e4-4bb9-82f7-34b1a7bc3eba");
 
     [TestMethod]
-    public void Fixture_IsTheFileWrittenBy160()
+    public void Fixture_RawFile_IsVersion160()
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using LiteDatabase liteDatabase = new LiteDatabase(new ConnectionString()
@@ -50,15 +45,15 @@ public class Database160CompatibilityTests
         string[] versions = liteDatabase.GetCollection("VersionModel").FindAll().Select(t => t["_id"].AsString).ToArray();
         BsonDocument slot = liteDatabase.GetCollection("SlotModel").FindAll().Single();
 
-        CollectionAssert.AreEqual(new string[] { "1.6.0.0" }, versions, "Only 1.6.0 has opened this file.");
-        Assert.IsTrue(slot.ContainsKey("IsUnplugged"), "1.6.0 stored IsUnplugged.");
-        Assert.IsFalse(slot.ContainsKey("IsPlugged"), "IsPlugged came with 2.0.0.");
+        CollectionAssert.AreEqual(new string[] { "1.6.0.0" }, versions);
+        Assert.IsTrue(slot.ContainsKey("IsUnplugged"));
+        Assert.IsFalse(slot.ContainsKey("IsPlugged"));
     }
 
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task Slot_KeepsItsSettings(bool migrated)
+    public async Task GetSlots_OldDatabase_KeepsSettings(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using ServiceProvider provider = await Open(database, migrated);
@@ -79,10 +74,8 @@ public class Database160CompatibilityTests
         Assert.AreEqual(SpeedMode.WithoutRestriction, slot.Token.SpeedMode);
     }
 
-    // Before Migrate the slot reads as unplugged, because 1.6.0 stored IsUnplugged.
-    // Whether that is expected is an open question in #100, so it is not asserted here.
     [TestMethod]
-    public async Task Migrate_PlugsTheSlotIn()
+    public async Task Migrate_OldDatabase_PlugsSlotIn()
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using ServiceProvider provider = await Open(database, true);
@@ -97,23 +90,23 @@ public class Database160CompatibilityTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task Pins_StillWork(bool migrated)
+    public async Task ValidatePin_OldDatabase_Success(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using ServiceProvider provider = await Open(database, migrated);
         IPersistentRepository repository = provider.GetRequiredService<IPersistentRepository>();
         SlotEntity slot = await GetSlot(repository);
 
-        Assert.IsTrue(await repository.ValidatePin(slot, CKU.CKU_USER, UserPin, null, default), "User PIN");
-        Assert.IsTrue(await repository.ValidatePin(slot, CKU.CKU_SO, SoPin, null, default), "SO PIN");
-        Assert.IsFalse(await repository.ValidatePin(slot, CKU.CKU_USER, SoPin, null, default), "A wrong user PIN");
-        Assert.IsFalse(await repository.ValidatePin(slot, CKU.CKU_CONTEXT_SPECIFIC, UserPin, null, default), "The file has no signature PIN.");
+        Assert.IsTrue(await repository.ValidatePin(slot, CKU.CKU_USER, UserPin, null, default));
+        Assert.IsTrue(await repository.ValidatePin(slot, CKU.CKU_SO, SoPin, null, default));
+        Assert.IsFalse(await repository.ValidatePin(slot, CKU.CKU_USER, SoPin, null, default));
+        Assert.IsFalse(await repository.ValidatePin(slot, CKU.CKU_CONTEXT_SPECIFIC, UserPin, null, default));
     }
 
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task Objects_AllLoad(bool migrated)
+    public async Task FindObjects_OldDatabase_LoadsAllObjects(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using ServiceProvider provider = await Open(database, migrated);
@@ -124,7 +117,7 @@ public class Database160CompatibilityTests
         foreach (StorageObject storageObject in found)
         {
             StorageObject? loadedObject = await repository.TryLoadObject(SlotId, storageObject.Id, default);
-            Assert.IsNotNull(loadedObject, $"TryLoadObject {storageObject.Id}");
+            Assert.IsNotNull(loadedObject);
             loaded.Add(Describe(loadedObject));
         }
 
@@ -135,7 +128,7 @@ public class Database160CompatibilityTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task Objects_WithoutLogin_OnlyThePublicOnes(bool migrated)
+    public async Task FindObjects_NotLogged_OnlyPublicObjects(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using ServiceProvider provider = await Open(database, migrated);
@@ -149,7 +142,7 @@ public class Database160CompatibilityTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task Objects_AreFoundByTheirLabel(bool migrated)
+    public async Task FindObjects_ByLabel_Success(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using ServiceProvider provider = await Open(database, migrated);
@@ -166,7 +159,7 @@ public class Database160CompatibilityTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task Objects_AreFoundByTheirId(bool migrated)
+    public async Task FindObjects_ById_Success(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using ServiceProvider provider = await Open(database, migrated);
@@ -181,7 +174,7 @@ public class Database160CompatibilityTests
     }
 
     [TestMethod]
-    public async Task Migrate_KeepsEveryStoredValue()
+    public async Task Migrate_OldDatabase_KeepsStoredValues()
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         Dictionary<Guid, StorageObjectMemento> before;
@@ -206,7 +199,7 @@ public class Database160CompatibilityTests
     }
 
     [TestMethod]
-    public async Task Migrate_UpdatesEveryObject_AlsoWhenRunAgain()
+    public async Task Migrate_CalledTwice_Success()
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using ServiceProvider provider = database.Open();
@@ -216,7 +209,7 @@ public class Database160CompatibilityTests
         {
             DomainResult<MigrationResult> result = await migration.Migrate(new MigrationRequest(), default);
 
-            MigrationResult migrationResult = ((DomainResult<MigrationResult>.Ok)result).Value;
+            MigrationResult migrationResult = result.AssertOkValue();
             Assert.AreEqual(AllObjects.Length, migrationResult.SucceededObjects, run);
             Assert.AreEqual(0, migrationResult.FailedObjects, run);
             CollectionAssert.AreEqual(AllObjects, Describe(await FindAll(provider.GetRequiredService<IPersistentRepository>(), true)), run);
@@ -226,7 +219,7 @@ public class Database160CompatibilityTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task UpdatedObject_KeepsTheChange_AfterReopening(bool migrated)
+    public async Task UpdateObject_Reopen_KeepsChange(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using (ServiceProvider provider = await Open(database, migrated))
@@ -253,7 +246,7 @@ public class Database160CompatibilityTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task DestroyedObject_StaysGone_AfterReopening(bool migrated)
+    public async Task DestroyObject_Reopen_ObjectRemoved(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using (ServiceProvider provider = await Open(database, migrated))
@@ -276,7 +269,7 @@ public class Database160CompatibilityTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task NewObject_IsStored_AfterReopening(bool migrated)
+    public async Task StoreObject_Reopen_ObjectFound(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         DataObject dataObject = new DataObject()
@@ -305,7 +298,7 @@ public class Database160CompatibilityTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task ChangedPin_Works_AfterReopening(bool migrated)
+    public async Task SetPin_Reopen_NewPinValid(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         using (ServiceProvider provider = await Open(database, migrated))
@@ -318,15 +311,15 @@ public class Database160CompatibilityTests
         IPersistentRepository reopenedRepository = reopened.GetRequiredService<IPersistentRepository>();
         SlotEntity slot = await GetSlot(reopenedRepository);
 
-        Assert.IsTrue(await reopenedRepository.ValidatePin(slot, CKU.CKU_USER, "654321", null, default), "The new user PIN");
-        Assert.IsFalse(await reopenedRepository.ValidatePin(slot, CKU.CKU_USER, UserPin, null, default), "The old user PIN");
-        Assert.IsTrue(await reopenedRepository.ValidatePin(slot, CKU.CKU_SO, SoPin, null, default), "The SO PIN is unchanged.");
+        Assert.IsTrue(await reopenedRepository.ValidatePin(slot, CKU.CKU_USER, "654321", null, default));
+        Assert.IsFalse(await reopenedRepository.ValidatePin(slot, CKU.CKU_USER, UserPin, null, default));
+        Assert.IsTrue(await reopenedRepository.ValidatePin(slot, CKU.CKU_SO, SoPin, null, default));
     }
 
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task NewSlot_GetsTheNextSlotId_AfterReopening(bool migrated)
+    public async Task CreateSlot_Reopen_NextSlotId(bool migrated)
     {
         using OldDatabase database = OldDatabase.Extract(FixtureFile);
         SlotIds slotIds;
@@ -363,7 +356,7 @@ public class Database160CompatibilityTests
         if (migrated)
         {
             DomainResult<MigrationResult> result = await provider.GetRequiredService<IMigrationFacade>().Migrate(new MigrationRequest(), default);
-            Assert.IsInstanceOfType<DomainResult<MigrationResult>.Ok>(result);
+            _ = result.AssertOkValue();
         }
 
         return provider;

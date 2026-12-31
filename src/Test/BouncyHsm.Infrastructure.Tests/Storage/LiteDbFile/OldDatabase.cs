@@ -8,9 +8,6 @@ using System.IO.Compression;
 
 namespace BouncyHsm.Infrastructure.Tests.Storage.LiteDbFile;
 
-/// <summary>
-/// A copy of a database file written by an older version, in its own temporary folder.
-/// </summary>
 internal sealed class OldDatabase : IDisposable
 {
     private readonly string directory;
@@ -34,9 +31,6 @@ internal sealed class OldDatabase : IDisposable
         return new OldDatabase(directory);
     }
 
-    /// <summary>
-    /// Opens the file with the same registrations as the server. Disposing the provider closes the file.
-    /// </summary>
     public ServiceProvider Open()
     {
         IConfiguration configuration = new ConfigurationBuilder()
