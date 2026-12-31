@@ -98,7 +98,7 @@ else
                                 </tr>
                                 <tr>
                                     <td>Speed mode:</td>
-                                    <td>@slot.Token.SpeedMode</td>
+                                    <td>@this.GetSpeedModeText(slot.Token.SpeedMode)</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -162,5 +162,16 @@ else
             await Task.Yield();
             this.slots = await this.bouncyHsmClient.GetAllSlotsAsync();
         }
+    }
+
+    private string GetSpeedModeText(SpeedMode speedMode)
+    {
+        return speedMode switch
+        {
+            SpeedMode.WithoutRestriction => "Without speed restrictions",
+            SpeedMode.Hsm => "As HSM",
+            SpeedMode.SmartCard => "As Smart card",
+            _ => throw new InvalidProgramException($"Enum value {speedMode} is not supported.")
+        };
     }
 }
