@@ -25,6 +25,7 @@
     <Project Path="Test/BouncyHsm.ExampleApp/BouncyHsm.ExampleApp.csproj">
       <BuildDependency Project="Src/BouncyHsm.Pkcs11Lib/BouncyHsm.Pkcs11Lib.vcxproj" />
     </Project>
+    <Project Path="Test/BouncyHsm.Infrastructure.Tests/BouncyHsm.Infrastructure.Tests.csproj" />
     <Project Path="Test/BouncyHsm.Pkcs11IntegrationTests/BouncyHsm.Pkcs11IntegrationTests.csproj" />
     <Project Path="Test/BouncyHsm.Pkcs11ScenarioTests/BouncyHsm.Pkcs11ScenarioTests.csproj" />
     <Project Path="Test/Pkcs11Interop.Ext/Pkcs11Interop.Ext.csproj" />
