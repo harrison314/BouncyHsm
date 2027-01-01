@@ -1,5 +1,6 @@
 ﻿using BouncyHsm.Core.Services.Contracts;
 using BouncyHsm.Core.Services.Contracts.Entities;
+using BouncyHsm.Core.Services.P11Handlers.Common;
 using BouncyHsm.Core.Services.Utils;
 using BouncyHsm.Core.UseCases.Contracts;
 using Microsoft.Extensions.Logging;
@@ -48,6 +49,25 @@ public class SlotFacade : ISlotFacade
                 SpeedMode = createSlotData.Token.SpeedMode
             }
         };
+
+        string? pinErrorMessage;
+        if (PinPolicy.IsPinBad(createSlotData.Token.UserPin, out pinErrorMessage))
+        {
+            this.logger.LogError("UserPin is not valid {Message}.", pinErrorMessage);
+            return new DomainResult<CreateSlotResult>.InvalidInput($"UserPin: {pinErrorMessage}");
+        }
+
+        if (PinPolicy.IsPinBad(createSlotData.Token.SoPin, out pinErrorMessage))
+        {
+            this.logger.LogError("SoPin is not valid {Message}.", pinErrorMessage);
+            return new DomainResult<CreateSlotResult>.InvalidInput($"SoPin: {pinErrorMessage}");
+        }
+
+        if (PinPolicy.IsPinBad(createSlotData.Token.SignaturePin, out pinErrorMessage))
+        {
+            this.logger.LogError("SignaturePin is not valid {Message}.", pinErrorMessage);
+            return new DomainResult<CreateSlotResult>.InvalidInput($"SignaturePin: {pinErrorMessage}");
+        }
 
         TokenPins tokenPins = new TokenPins(createSlotData.Token.UserPin,
             createSlotData.Token.SoPin,
@@ -191,6 +211,12 @@ public class SlotFacade : ISlotFacade
             {
                 this.logger.LogError("Slot with slotId {slotId} can not simulate qualified area - can not use CKU_CONTEXT_SPECIFIC user type.", slotId);
                 return new VoidDomainResult.InvalidInput("Slot can not simulate qualified area - can not use CKU_CONTEXT_SPECIFIC user type.");
+            }
+
+            if (PinPolicy.IsPinBad(pinData.NewPin, out string? pinErrorMessage))
+            {
+                this.logger.LogError("Pin is not valid for SetTokenPin with slotId {slotId}", slotId);
+                return new VoidDomainResult.InvalidInput($"New pin: {pinErrorMessage}");
             }
 
             using IDisposable? writeLock = await TokenReadWriteLocks.AcquireWrite(slot.SlotId, cancellationToken);
