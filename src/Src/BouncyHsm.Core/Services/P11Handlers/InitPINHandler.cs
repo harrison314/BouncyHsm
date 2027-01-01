@@ -57,6 +57,8 @@ public partial class InitPINHandler : IRpcRequestHandler<InitPinRequest, InitPin
         }
 
         byte[] pin = await this.GetPin(request, slot, cancellationToken);
+        PinPolicy.Check(pin);
+
         string pinStr = Encoding.UTF8.GetString(pin);
         await this.hwServices.Persistence.SetPin(slot, CKU.CKU_USER, pinStr, null, cancellationToken);
 
