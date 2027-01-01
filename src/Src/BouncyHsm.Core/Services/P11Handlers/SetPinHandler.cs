@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static System.Collections.Specialized.BitVector32;
 
 namespace BouncyHsm.Core.Services.P11Handlers;
 
@@ -58,13 +57,14 @@ public partial class SetPinHandler : IRpcRequestHandler<SetPinRequest, SetPinEnv
             userType = CKU.CKU_SO;
         }
 
-        string oldPin = await this.ObtrainPin(ProtectedAuthPathWindowType.Login,
+        byte[] oldPinBytes = await this.ObtrainPin(ProtectedAuthPathWindowType.Login,
             request.Utf8OldPin,
             userType,
             slot,
             p11Session,
             cancellationToken);
 
+        string oldPin = Encoding.UTF8.GetString(oldPinBytes);
         bool oldPinIsValid = await this.hwServices.Persistence.ValidatePin(slot,
            userType,
            oldPin,
@@ -80,12 +80,16 @@ public partial class SetPinHandler : IRpcRequestHandler<SetPinRequest, SetPinEnv
             };
         }
 
-        string newPin = await this.ObtrainPin(ProtectedAuthPathWindowType.SetPin,
+
+        byte[] newPinBytes = await this.ObtrainPin(ProtectedAuthPathWindowType.SetPin,
             request.Utf8NewPin,
             userType,
             slot,
             p11Session,
             cancellationToken);
+
+        PinPolicy.Check(newPinBytes);
+        string newPin = Encoding.UTF8.GetString(newPinBytes);
 
         if (string.IsNullOrEmpty(newPin))
         {
@@ -109,10 +113,10 @@ public partial class SetPinHandler : IRpcRequestHandler<SetPinRequest, SetPinEnv
         };
     }
 
-    private async Task<string> ObtrainPin(ProtectedAuthPathWindowType windowType, byte[]? utf8Pin, CKU userType, SlotEntity slot, IP11Session session, CancellationToken cancellationToken)
+    private async Task<byte[]> ObtrainPin(ProtectedAuthPathWindowType windowType, byte[]? utf8Pin, CKU userType, SlotEntity slot, IP11Session session, CancellationToken cancellationToken)
     {
         this.logger.LogTrace("Entering to ObtrainPin with windowType {windowType}, userType {userType}.", windowType, userType);
-        
+
         if (utf8Pin == null)
         {
             if (slot.Token.SimulateProtectedAuthPath)
@@ -137,6 +141,6 @@ public partial class SetPinHandler : IRpcRequestHandler<SetPinRequest, SetPinEnv
             }
         }
 
-        return Encoding.UTF8.GetString(utf8Pin);
+        return utf8Pin;
     }
 }
